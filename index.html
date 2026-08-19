@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agionline.de</title>
+<meta name="description" content="Coming soon.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='5' fill='%234d9dff'/></svg>">
+<style>
+  :root {
+    --bg:     #06080b;
+    --panel:  rgba(17, 22, 28, .62);
+    --line:   #1a222a;
+    --fg:     #e9edf1;
+    --muted:  #78838f;
+    --dim:    #3f4952;
+    --faint:  #232c34;
+    --blue:   #4d9dff;
+    --blue-r: 77, 157, 255;
+    --green:  #4ade80;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  html[data-theme="light"] {
+    --bg:     #f3f4f6;
+    --panel:  rgba(255,255,255,.72);
+    --line:   #e0e3e7;
+    --fg:     #0e1218;
+    --muted:  #5c6672;
+    --dim:    #a7aeb7;
+    --faint:  #dcdfe4;
+    --blue:   #1552d8;
+    --blue-r: 21, 82, 216;
+    --green:  #12924a;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background .5s ease, color .5s ease;
+  }
+
+  /* ---------- matrix wall ---------- */
+  :root {
+    --wall-rot:   30deg;   /* skew of the wall into the screen */
+    --wall-tilt:  5deg;
+    --wall-roll:  -2deg;
+    --wall-w:     46vw;
+    --wall-left:  -7vw;
+  }
+  #wall {
+    position: fixed;
+    top: 50%;
+    left: var(--wall-left);
+    width: var(--wall-w);
+    height: 156vh;
+    z-index: 0;
+    pointer-events: none;
+    transform-origin: 0% 50%;
+    transform:
+      translateY(-50%)
+      perspective(1150px)
+      rotateY(var(--wall-rot))
+      rotateX(var(--wall-tilt))
+      rotateZ(var(--wall-roll));
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    transition: opacity .6s ease;
+  }
+  @media (max-width: 900px) {
+    :root { --wall-w: 78vw; --wall-left: -26vw; --wall-rot: 34deg; }
+  }
+  #wall2 {
+    position: fixed;
+    right: -10vw;
+    bottom: -70vh;
+    width: 30vw;
+    height: 175vh;
+    z-index: 0;
+    pointer-events: none;
+    transform: perspective(520px) rotateX(52deg) rotate(45deg);
+    /* the canvas height runs up-right/down-left after the rotation:
+       both ends off screen, only the thickness edges fade */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%);
+    transition: opacity .6s ease;
+  }
+
+  #progress {
+    position: fixed; top: 0; left: 0; height: 1px; width: 0;
+    background: var(--blue);
+    box-shadow: 0 0 10px rgba(var(--blue-r), .7);
+    z-index: 30;
+  }
+
+  .controls { position: fixed; top: 0; right: 0; display: flex; gap: 2px; padding: 16px 18px; z-index: 20; }
+  .controls button {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+    color: var(--dim); background: transparent;
+    border: 1px solid transparent; border-radius: 3px;
+    padding: 6px 9px; cursor: pointer;
+    transition: color 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease, text-shadow 1.2s ease;
+  }
+  .controls button:hover { color: var(--blue); border-color: var(--line); }
+  .controls button.pulse {
+    color: var(--blue);
+    border-color: rgba(var(--blue-r), .55);
+    box-shadow: 0 0 14px rgba(var(--blue-r), .3);
+    text-shadow: 0 0 10px rgba(var(--blue-r), .6);
+    transition: none;
+  }
+  .controls .sep { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .lang-opt { opacity: .4; transition: opacity .25s; }
+  .lang-opt.on { opacity: 1; color: var(--muted); }
+
+  .stage { position: relative; z-index: 2; perspective: 1200px; perspective-origin: 50% 45%; }
+  main { max-width: 720px; margin: 0 auto; padding: 0 26px; transform-style: preserve-3d; }
+
+  /* ---------- micro labels ---------- */
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 90px 0 0;
+  }
+  .hero .tag { margin-bottom: 26px; }
+
+  #clock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 clamp(10px, 2.4vw, 26px);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    line-height: 1;
+    transition: color .5s ease, text-shadow .5s ease;
+    color: var(--fg);
+  }
+  #clock.revised { color: var(--blue); text-shadow: 0 0 34px rgba(var(--blue-r), .55); transition: none; }
+  #clock .grp { display: flex; align-items: baseline; gap: .12em; }
+  #clock .n { font-size: clamp(34px, 8.4vw, 96px); font-weight: 300; letter-spacing: -.02em; }
+  #clock .u { font-size: clamp(11px, 1.5vw, 15px); color: var(--dim); letter-spacing: .1em; }
+
+  .hero .below {
+    margin-top: 40px;
+    display: flex; flex-wrap: wrap; gap: 10px 44px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--dim);
+  }
+  .hero .below b { font-weight: 400; color: var(--muted); }
+  #revised { color: var(--blue); opacity: 0; transition: opacity .4s ease; }
+  #revised.on { opacity: 1; transition: none; }
+
+  .cue {
+    margin-top: auto;
+    padding: 60px 0 44px;
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--faint);
+  }
+  .cue i {
+    display: block; width: 34px; height: 1px;
+    background: linear-gradient(90deg, var(--blue), transparent);
+    animation: slide 2.6s ease-in-out infinite;
+  }
+  @keyframes slide { 0%,100% { transform: translateX(0); opacity: .25 } 50% { transform: translateX(11px); opacity: .9 } }
+
+  /* ---------- beats ---------- */
+  .beat {
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .beat p {
+    margin: 0;
+    font-size: clamp(21px, 3.4vw, 34px);
+    line-height: 1.35;
+    font-weight: 300;
+    max-width: 17em;
+    color: var(--muted);
+  }
+  .beat.r { align-items: flex-end; }
+  .beat.r p { text-align: right; }
+  .beat.c { align-items: center; }
+  .beat.c p { text-align: center; }
+  .beat.turn p { color: var(--fg); font-weight: 400; }
+  .beat .fl {
+    color: inherit;
+    transition: color 1.4s ease, text-shadow 1.4s ease;
+  }
+  .beat .fl.lit {
+    color: var(--blue);
+    text-shadow: 0 0 24px rgba(var(--blue-r), .55);
+    transition: none;
+  }
+  .beat.turn em { font-style: normal; color: var(--blue); }
+
+  /* ---------- reveal blocks ---------- */
+  .block { margin-top: 24vh; }
+  .block > .tag { display: block; margin-bottom: 22px; }
+
+  .panel {
+    background: var(--panel);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 26px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.9;
+    overflow-x: auto;
+    box-shadow: 0 40px 90px -50px rgba(0,0,0,.9);
+  }
+  .prompt { color: var(--dim); margin-bottom: 16px; }
+  .prompt .sigil { color: var(--blue); }
+  .row { display: flex; gap: 12px; white-space: nowrap; }
+  .row .k { color: var(--muted); flex: 0 0 12.5em; }
+  .row .v { color: var(--fg); }
+  .row.headline { margin-bottom: 8px; }
+  .row.headline .k { color: var(--fg); font-weight: 600; letter-spacing: .12em; }
+  .row.headline .v { color: var(--green); font-weight: 600; letter-spacing: .12em; }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); margin-right: 10px; vertical-align: 1px;
+    animation: pulse 2.8s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5) }
+    70% { box-shadow: 0 0 0 8px rgba(74,222,128,0) }
+    100% { box-shadow: 0 0 0 0 rgba(74,222,128,0) }
+  }
+  .panel .row, .panel .prompt { opacity: 0; }
+  .panel.booted .row, .panel.booted .prompt { animation: fadein .45s ease forwards; }
+  @keyframes fadein { to { opacity: 1 } }
+
+  .reveal { font-size: 19px; line-height: 1.62; margin: 0; }
+  .reveal + .reveal { margin-top: 18px; font-size: 16px; color: var(--muted); }
+  .reveal strong { font-weight: 600; color: var(--blue); }
+
+  dl { margin: 0; }
+  dl > div {
+    display: grid; grid-template-columns: 11em 1fr; gap: 4px 22px;
+    padding: 16px 0; border-top: 1px solid var(--line);
+  }
+  dl > div:last-child { border-bottom: 1px solid var(--line); }
+  dt {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--blue); padding-top: 5px;
+  }
+  dd { margin: 0; }
+
+  ul.links { list-style: none; margin: 0; padding: 0; }
+  ul.links li { border-top: 1px solid var(--line); }
+  ul.links li:last-child { border-bottom: 1px solid var(--line); }
+  ul.links a {
+    display: grid; grid-template-columns: 11em 1fr auto; gap: 4px 22px;
+    align-items: baseline; padding: 16px 0;
+    color: var(--fg); text-decoration: none;
+    transition: color .2s, transform .35s cubic-bezier(.16,.7,.3,1);
+  }
+  ul.links a:hover { color: var(--blue); transform: translateX(9px); }
+  ul.links .label {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--dim); transition: color .2s;
+  }
+  ul.links a:hover .label { color: var(--blue); }
+  ul.links .arrow { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  ul.links a:hover .arrow { color: var(--blue); }
+
+  footer {
+    margin-top: 26vh; margin-bottom: 16vh;
+    padding-top: 22px; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+    color: var(--dim); display: flex; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+
+  /* ---------- scroll reveal axes ---------- */
+  [data-axis] {
+    opacity: 0;
+    filter: blur(7px);
+    transition:
+      opacity 1.1s cubic-bezier(.16,.7,.3,1),
+      transform 1.3s cubic-bezier(.16,.7,.3,1),
+      filter 1.1s ease;
+    will-change: transform, opacity;
+  }
+  [data-axis="left"]  { transform: translate3d(-120px,0,-180px) rotateY(30deg); }
+  [data-axis="right"] { transform: translate3d(120px,0,-180px) rotateY(-30deg); }
+  [data-axis="up"]    { transform: translate3d(0,90px,-140px) rotateX(-28deg); }
+  [data-axis="down"]  { transform: translate3d(0,-80px,-140px) rotateX(24deg); }
+  [data-axis="deep"]  { transform: translate3d(0,50px,-700px) rotateX(-14deg) scale(.84); }
+  [data-axis="spin"]  { transform: translate3d(0,60px,-320px) rotateZ(-7deg) rotateY(20deg); }
+  [data-axis].in {
+    opacity: 1; filter: blur(0);
+    transform: translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1);
+  }
+
+
+  @media (max-width: 560px) {
+    main { padding: 0 18px; }
+    .panel { font-size: 11.5px; padding: 18px 16px; }
+    .row .k { flex-basis: 10.5em; }
+    dl > div, ul.links a { grid-template-columns: 1fr; }
+    ul.links a { grid-template-columns: 1fr auto; }
+    ul.links .label { grid-column: 1 / -1; }
+    .reveal { font-size: 17px; }
+    .beat { min-height: 76vh; }
+    .block { margin-top: 18vh; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+    [data-axis] { opacity: 1; filter: none; transform: none; transition: none; }
+    .panel .row, .panel .prompt { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<canvas id="wall" aria-hidden="true"></canvas>
+<canvas id="wall2" aria-hidden="true"></canvas>
+
+<div class="controls">
+  <button id="lang" type="button" aria-label="Sprache wechseln / switch language">
+    <span class="lang-opt" data-l="de">DE</span><span class="sep"> / </span><span class="lang-opt" data-l="en">EN</span>
+  </button>
+  <button id="theme" type="button" aria-label="Toggle theme">☾</button>
+</div>
+
+<div class="stage">
+<main>
+
+  <!-- ============ hero: says nothing ============ -->
+  <section class="hero" data-field="quiet">
+    <div class="tag" data-i="heroLabel"></div>
+
+    <div id="clock">
+      <span class="grp"><span class="n" id="cY">0</span><span class="u" data-i="uY"></span></span>
+      <span class="grp"><span class="n" id="cD">0</span><span class="u" data-i="uD"></span></span>
+      <span class="grp"><span class="n" id="cH">00</span><span class="u" data-i="uH"></span></span>
+      <span class="grp"><span class="n" id="cM">00</span><span class="u" data-i="uM"></span></span>
+      <span class="grp"><span class="n" id="cS">00</span><span class="u" data-i="uS"></span></span>
+    </div>
+
+    <div class="below">
+      <span><span data-i="arrivalLabel"></span> <b id="arrival">&mdash;</b></span>
+      <span><span data-i="revLabel"></span> <b id="revno">0</b></span>
+      <span id="revised" data-i="revisedNow"></span>
+    </div>
+
+    <div class="cue"><i></i><span data-i="cue"></span></div>
+  </section>
+
+  <!-- ============ the vague part ============ -->
+  <section class="beat"        data-field="tags"><p data-axis="left"  data-i="b1"></p></section>
+  <section class="beat r"      data-field="tags"><p data-axis="right" data-i="b2"></p></section>
+  <section class="beat"        data-field="tags"><p data-axis="up"    data-i="b3"></p></section>
+  <section class="beat r"      data-field="tags"><p data-axis="spin"  data-i="b4"></p></section>
+  <section class="beat"        data-field="tags"><p data-axis="down"  data-i="b5"></p></section>
+  <section class="beat c"      data-field="tags"><p data-axis="deep"  data-i="b6"></p></section>
+  <section class="beat r"      data-field="tags"><p data-axis="right" data-i="b7"></p></section>
+
+  <!-- ============ the turn ============ -->
+  <section class="beat c turn" data-field="final"><p data-axis="deep" data-i="t1"></p></section>
+  <section class="beat c turn" data-field="final"><p data-axis="up"   data-i="t2"></p></section>
+
+  <!-- ============ the sparse reveal ============ -->
+  <div class="block" data-field="rest">
+    <div class="panel" id="panel" data-axis="deep">
+      <div class="prompt"><span class="sigil">$</span> whois agionline.de</div>
+      <div class="row headline"><span class="k"><span class="dot"></span>AGI</span><span class="v">ONLINE</span></div>
+      <div class="row"><span class="k" data-i="k1"></span><span class="v" data-i="v1"></span></div>
+      <div class="row"><span class="k" data-i="k2"></span><span class="v" data-i="v2"></span></div>
+      <div class="row"><span class="k" data-i="k3"></span><span class="v" data-i="v3"></span></div>
+      <div class="row"><span class="k" data-i="kU"></span><span class="v" id="uptime"></span></div>
+      <div class="row"><span class="k" data-i="k4"></span><span class="v" data-i="v4"></span></div>
+      <div class="row"><span class="k" data-i="k5"></span><span class="v" data-i="v5"></span></div>
+      <div class="row"><span class="k" data-i="k6"></span><span class="v" data-i="v6"></span></div>
+      <div class="row"><span class="k" data-i="k7"></span><span class="v" data-i="v7"></span></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <p class="reveal" data-axis="left"  data-i="reveal1"></p>
+    <p class="reveal" data-axis="right" data-i="reveal2"></p>
+  </div>
+
+  <div class="block">
+    <span class="tag" data-axis="up" data-i="capsTitle"></span>
+    <dl>
+      <div data-axis="left"><dt data-i="cap1t"></dt><dd data-i="cap1d"></dd></div>
+      <div data-axis="right"><dt data-i="cap2t"></dt><dd data-i="cap2d"></dd></div>
+      <div data-axis="left"><dt data-i="cap3t"></dt><dd data-i="cap3d"></dd></div>
+      <div data-axis="right"><dt data-i="cap4t"></dt><dd data-i="cap4d"></dd></div>
+      <div data-axis="left"><dt data-i="cap5t"></dt><dd data-i="cap5d"></dd></div>
+      <div data-axis="right"><dt data-i="cap6t"></dt><dd data-i="cap6d"></dd></div>
+    </dl>
+  </div>
+
+  <div class="block">
+    <span class="tag" data-axis="spin" data-i="outTitle"></span>
+    <ul class="links">
+      <li data-axis="up"><a href="https://scriptease.dev">
+        <span class="label" data-i="out1l"></span><span data-i="out1d"></span><span class="arrow">↗</span></a></li>
+      <li data-axis="up"><a href="https://github.com/scriptease">
+        <span class="label" data-i="out2l"></span><span data-i="out2d"></span><span class="arrow">↗</span></a></li>
+      <li data-axis="up"><a href="https://github.com/scriptease?tab=repositories">
+        <span class="label" data-i="out3l"></span><span data-i="out3d"></span><span class="arrow">↗</span></a></li>
+    </ul>
+  </div>
+
+  <footer data-axis="down">
+    <span data-i="footL"></span>
+    <span data-i="footR"></span>
+  </footer>
+
+</main>
+</div>
+
+<script>
+"use strict";
+
+const I18N = {
+  en: {
+    htmlLang: "en",
+    heroLabel: "Announcement",
+    uY: "years", uD: "days", uH: "hrs", uM: "min", uS: "sec",
+    arrivalLabel: "Estimated arrival",
+    revLabel: "Revision",
+    revisedNow: "Schedule revised",
+    cue: "scroll",
+
+    b1: "Something is <span class=\"fl\">coming</span>.",
+    b2: "It's been a <span class=\"fl\">long</span> wait.",
+    b3: "The date is <span class=\"fl\">in reach</span>.",
+    b4: "It will <span class=\"fl\">move</span> again.",
+    b5: "The specifics are <span class=\"fl\">confidential</span>.",
+    b6: "It will change <span class=\"fl\">everything</span>, in a way that will feel completely normal.",
+    b7: "Thank you for your continued <span class=\"fl\">patience</span>.",
+
+    t1: "There is <span class=\"fl\">no product</span>.",
+    t2: "It is a <em>human</em>.",
+
+    k1: "full name",      v1: "Artificial General Intelligence",
+    k2: "also known as",  v2: "Agi, which is what people actually call me",
+    k3: "location",       v3: "Munich, Germany",
+    kU: "uptime",
+    k4: "runtime",        v4: "iOS · JVM · far too much shell",
+    k5: "parameters",     v5: "unknown, poorly documented",
+    k6: "context window", v6: "large, leaks overnight",
+    k7: "alignment",      v7: "opinionated, correctable",
+
+    reveal1: "The domain predated the pun and I could not leave it alone.<br>I'm Florian Agsteiner, a software developer in Munich, and <strong>Agi</strong> to anyone who has known me more than five minutes.",
+    reveal2: "I build iOS apps and JVM backends for retail. The rest of the time I teach AI agents to do the boring parts of that job.",
+
+    capsTitle: "Capabilities",
+    cap1t: "Building",
+    cap1d: "iOS apps and JVM backends for retail. Point of sale, in stores, running for years.",
+    cap2t: "Automating",
+    cap2d: "I build the tooling myself. Maestro conducts the agents, database-cli handles the databases, and a relay forwards what they say to my phone.",
+    cap3t: "Teaching",
+    cap3d: "Internal talks and workshops. The good ones are follow-along, where the room builds a working agent skill on their own laptops inside two hours.",
+    cap4t: "Writing",
+    cap4d: "One post at a time on scriptease.dev, usually about something that broke and what fixed it.",
+    cap5t: "Local AI",
+    cap5d: "27B models on a laptop. I want to know what still works when the API is not an option.",
+    cap6t: "Gardening",
+    cap6d: "A voice command waters my tomatoes from another country. It cost three blog posts and one bricked pump.",
+
+    outTitle: "Output",
+    out1l: "Blog",     out1d: "scriptease.dev",
+    out2l: "Code",     out2d: "github.com/scriptease",
+    out3l: "Projects", out3d: "Maestro, database-cli, claude-mem, and other side quests",
+
+    footL: "agionline.de. Agi, online.",
+    footR: "Impressum: to follow"
+  },
+  de: {
+    htmlLang: "de",
+    heroLabel: "Ankündigung",
+    uY: "Jahre", uD: "Tage", uH: "Std", uM: "Min", uS: "Sek",
+    arrivalLabel: "Voraussichtlich",
+    revLabel: "Revision",
+    revisedNow: "Termin verschoben",
+    cue: "scrollen",
+
+    b1: "Etwas <span class=\"fl\">kommt</span>.",
+    b2: "Es hat <span class=\"fl\">lange</span> gedauert.",
+    b3: "Der Termin ist <span class=\"fl\">in Reichweite</span>.",
+    b4: "Er wird sich wieder <span class=\"fl\">verschieben</span>.",
+    b5: "Die Details sind <span class=\"fl\">vertraulich</span>.",
+    b6: "Es wird <span class=\"fl\">alles</span> verändern, auf eine Art, die sich völlig normal anfühlen wird.",
+    b7: "Vielen Dank für Ihre <span class=\"fl\">Geduld</span>.",
+
+    t1: "Es gibt <span class=\"fl\">kein Produkt</span>.",
+    t2: "Es ist ein <em>Mensch</em>.",
+
+    k1: "vollständig",      v1: "Artificial General Intelligence",
+    k2: "auch bekannt als", v2: "Agi, so nennen mich die Leute wirklich",
+    k3: "standort",         v3: "München",
+    kU: "betriebszeit",
+    k4: "laufzeit",         v4: "iOS · JVM · viel zu viel Shell",
+    k5: "parameter",        v5: "unbekannt, schlecht dokumentiert",
+    k6: "kontextfenster",   v6: "groß, läuft über Nacht leer",
+    k7: "alignment",        v7: "meinungsstark, korrigierbar",
+
+    reveal1: "Die Domain gab es vor dem Wortspiel und ich konnte es nicht liegen lassen.<br>Ich bin Florian Agsteiner, Softwareentwickler in München und für alle, die mich länger als fünf Minuten kennen, einfach <strong>Agi</strong>.",
+    reveal2: "Beruflich baue ich iOS-Apps und JVM-Backends für den Handel. Den Rest der Zeit bringe ich KI-Agenten bei, die langweiligen Teile davon zu übernehmen.",
+
+    capsTitle: "Fähigkeiten",
+    cap1t: "Bauen",
+    cap1d: "iOS-Apps und JVM-Backends für den Handel. Kassensysteme, in Filialen, seit Jahren im Einsatz.",
+    cap2t: "Automatisieren",
+    cap2d: "Das Werkzeug baue ich selbst. Maestro dirigiert die Agenten, database-cli übernimmt die Datenbanken, und ein Relay schickt mir aufs Handy, was sie zu sagen haben.",
+    cap3t: "Vermitteln",
+    cap3d: "Interne Vorträge und Workshops. Die guten sind zum Mitmachen, da baut der Raum in zwei Stunden einen funktionierenden Agenten-Skill auf den eigenen Laptops.",
+    cap4t: "Schreiben",
+    cap4d: "Ein Beitrag nach dem anderen auf scriptease.dev, meistens über etwas, das kaputtging, und was es repariert hat.",
+    cap5t: "Lokale KI",
+    cap5d: "27B-Modelle auf dem Laptop. Mich interessiert, was noch geht, wenn die API keine Option ist.",
+    cap6t: "Gärtnern",
+    cap6d: "Ein Sprachbefehl gießt meine Tomaten aus dem Ausland. Hat drei Blogposts und eine gebrickte Pumpe gekostet.",
+
+    outTitle: "Output",
+    out1l: "Blog",     out1d: "scriptease.dev",
+    out2l: "Code",     out2d: "github.com/scriptease",
+    out3l: "Projekte", out3d: "Maestro, database-cli, claude-mem und andere Nebenquests",
+
+    footL: "agionline.de. Agi, online.",
+    footR: "Impressum: folgt"
+  }
+};
+
+const TAGS = [
+  "AI","SAGA","AGENT","CLAUDE","AUTOMATION","MACOS","LLM","JAVA","DEBUGGING",
+  "OPENSOURCE","OBSIDIAN","MEMORY","LOCALAI","GIT","COMMANDLINE","VOICE",
+  "SECURITY","PERFORMANCE","IOS","GARDENING","DOCUMENTATION","UNDERWATER",
+  "SHARK","GAME","CODEREVIEW","CI","API","WEBGL","SIRI","GERRIT","GRADLE",
+  "DATABASE","NETWORKING","PRIVACY","HIBERNATE","ECLIPSE"
+];
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=<>/[]{}()~^?!:;";
+
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- language ---------------- */
+function applyLang(lang) {
+  const t = I18N[lang];
+  document.documentElement.lang = t.htmlLang;
+  $$("[data-i]").forEach(el => {
+    const v = t[el.dataset.i];
+    if (v !== undefined) el.innerHTML = v;
+  });
+  $$(".lang-opt").forEach(el => el.classList.toggle("on", el.dataset.l === lang));
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+}
+function initialLang() {
+  try { const s = localStorage.getItem("lang"); if (s && I18N[s]) return s; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+}
+let lang = initialLang();
+
+/* ---------------- theme ---------------- */
+let palette = { dim: [63,73,82], fg: [233,237,241], blue: [77,157,255] };
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  const parse = n => {
+    const m = cs.getPropertyValue(n).trim().match(/^#([0-9a-f]{6})$/i);
+    if (!m) return [128,128,128];
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  };
+  palette = { dim: parse("--dim"), fg: parse("--fg"), blue: parse("--blue") };
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("#theme").textContent = t === "dark" ? "☾" : "☀";
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  requestAnimationFrame(readPalette);
+}
+function initialTheme() {
+  try { const s = localStorage.getItem("theme"); if (s === "dark" || s === "light") return s; } catch (e) {}
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+let theme = initialTheme();
+applyTheme(theme);
+readPalette();
+$("#theme").addEventListener("click", () => {
+  theme = theme === "dark" ? "light" : "dark";
+  applyTheme(theme);
+});
+applyLang(lang);
+$("#lang").addEventListener("click", () => {
+  lang = lang === "de" ? "en" : "de";
+  applyLang(lang);
+});
+
+if (!REDUCED) {
+  const ctl = [$("#lang"), $("#theme")];
+  let ctlIdx = 0;
+  (function pulseNext() {
+    setTimeout(() => {
+      const b = ctl[ctlIdx++ % 2];
+      b.classList.add("pulse");
+      setTimeout(() => b.classList.remove("pulse"), 650);
+      pulseNext();
+    }, 7000 + Math.random() * 8000);
+  })();
+}
+
+/* ============================================================
+   the anti-countdown
+
+   Time remaining grows instead of shrinking, and every few
+   seconds the schedule is "revised" by another random shove
+   into the future. Revision number starts high enough to imply
+   this has been going on for a while.
+   ============================================================ */
+const YEAR = 365.2425 * 24 * 3600 * 1000;
+const DAY  = 24 * 3600 * 1000;
+
+let remaining = 2 * YEAR + 141 * DAY + 6 * 3600e3 + 22 * 60e3;
+let revision  = 1247;
+let nextRev   = 5200 + Math.random() * 5200;
+
+const elY = $("#cY"), elD = $("#cD"), elH = $("#cH"), elM = $("#cM"), elS = $("#cS");
+const elArr = $("#arrival"), elRev = $("#revno"), elFlag = $("#revised"), elClock = $("#clock");
+
+const pad = n => (n < 10 ? "0" : "") + n;
+
+const BIRTH = Date.UTC(1984, 1, 23);
+const elUp = $("#uptime");
+function paintUptime() {
+  let t = Date.now() - BIRTH;
+  const y = Math.floor(t / YEAR); t -= y * YEAR;
+  const d = Math.floor(t / DAY);  t -= d * DAY;
+  const h = Math.floor(t / 3600e3); t -= h * 3600e3;
+  const m = Math.floor(t / 60e3);   t -= m * 60e3;
+  elUp.textContent = y + "y " + d + "d " + pad(h) + ":" + pad(m) + ":" + pad(Math.floor(t / 1000));
+}
+
+function paintArrival() {
+  const d = new Date(Date.now() + remaining);
+  elArr.textContent =
+    d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+    " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function paintClock() {
+  let t = remaining;
+  const y = Math.floor(t / YEAR); t -= y * YEAR;
+  const d = Math.floor(t / DAY);  t -= d * DAY;
+  const h = Math.floor(t / 3600e3); t -= h * 3600e3;
+  const m = Math.floor(t / 60e3);   t -= m * 60e3;
+  const s = Math.floor(t / 1000);
+  elY.textContent = y;
+  elD.textContent = d;
+  elH.textContent = pad(h);
+  elM.textContent = pad(m);
+  elS.textContent = pad(s);
+  elRev.textContent = revision.toLocaleString(lang === "de" ? "de-DE" : "en-US");
+}
+
+function revise() {
+  /* a shove somewhere between two hours and eleven days */
+  remaining += 2 * 3600e3 + Math.random() * 11 * DAY;
+  revision++;
+  nextRev = 5200 + Math.random() * 5200;
+  elClock.classList.add("revised");
+  elFlag.classList.add("on");
+  setTimeout(() => {
+    elClock.classList.remove("revised");
+    elFlag.classList.remove("on");
+  }, 620);
+  paintArrival();
+}
+
+let clockLast = performance.now();
+function tickClock(now) {
+  const dt = now - clockLast;
+  clockLast = now;
+  remaining += dt;
+  nextRev -= dt;
+  if (nextRev <= 0) revise();
+  paintClock();
+  paintUptime();
+  requestAnimationFrame(tickClock);
+}
+paintClock();
+paintArrival();
+paintUptime();
+requestAnimationFrame(tickClock);
+setInterval(paintArrival, 30000);
+
+/* ---------------- scroll reveal ---------------- */
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    if (e.target.classList.contains("panel")) e.target.classList.add("booted");
+    const fl = e.target.querySelector(".fl");
+    if (fl && !REDUCED) {
+      setTimeout(() => {
+        /* re-query: a language switch may have rebuilt the span */
+        const w = e.target.querySelector(".fl");
+        if (!w) return;
+        w.classList.add("lit");
+        setTimeout(() => w.classList.remove("lit"), 900);
+      }, 1500);
+    }
+    io.unobserve(e.target);
+  });
+}, { threshold: 0.3, rootMargin: "0px 0px -6% 0px" });
+
+$$("[data-axis]").forEach((el, i) => {
+  el.style.transitionDelay = (i % 6) * 80 + "ms";
+  io.observe(el);
+});
+$$("#panel .prompt, #panel .row").forEach((el, i) => {
+  el.style.animationDelay = (160 + i * 100) + "ms";
+});
+
+/* ---------------- wall brightness by scroll zone ---------------- */
+const WALL_OPACITY = { quiet: 0.8, tags: 1, final: 0.9, rest: 0.42 };
+const zoneIO = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const o = WALL_OPACITY[e.target.dataset.field];
+    if (o !== undefined) {
+      $("#wall").style.opacity = o;
+      $("#wall2").style.opacity = o * 0.75;
+    }
+  });
+}, { threshold: 0.4 });
+$$("[data-field]").forEach(el => zoneIO.observe(el));
+
+const progress = $("#progress");
+function onScroll() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = (max > 0 ? ((window.scrollY || 0) / max) * 100 : 0) + "%";
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+/* ============================================================
+   matrix walls (factory: one skewed left wall for tags,
+   one 45-degree corner wall that only ever says AGI)
+
+   A fixed character grid drawn flat to a canvas, then skewed by
+   a CSS 3D transform so it reads as a wall receding into the
+   screen. Columns rain downward. Every couple of seconds a tag
+   from the blog locks into a run of cells, glows blue, and then
+   dissolves back into the noise.
+   ============================================================ */
+function createWall(sel, words, conf) {
+const cv = $(sel);
+const ctx = cv.getContext("2d", { alpha: true });
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+let cols = 0, rows = 0, cw = 0, ch = 0, fontPx = 18;
+let cells = [], bright = [], heads = [], trails = [];
+const wallAlpha = 1;
+
+const glyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
+
+function build() {
+  const w = Math.max(200, cv.offsetWidth);
+  const h = Math.max(200, cv.offsetHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+
+  cv.width  = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  fontPx = 18;
+  do {
+    cw = fontPx * 0.62;
+    ch = fontPx * 1.44;
+    cols = Math.floor(w / cw);
+    rows = Math.floor(h / ch);
+    if (cols * rows <= 3600) break;
+    fontPx += 1;
+  } while (fontPx < 34);
+
+  cells = new Array(cols * rows);
+  bright = new Float32Array(cols * rows);
+  for (let i = 0; i < cells.length; i++) {
+    cells[i] = glyph();
+    bright[i] = Math.random();
+  }
+
+  heads = new Array(cols);
+  trails = new Array(cols);
+  for (let c = 0; c < cols; c++) {
+    heads[c] = -Math.random() * rows * 1.6;
+    trails[c] = 10 + Math.random() * 22;
+  }
+}
+window.addEventListener("resize", build);
+build();
+
+/* ---------- the tag that appears and goes again ---------- */
+let queue = [];
+let tag = null;
+let untilNext = conf.gapMin;
+
+const T_WARM = 650, T_IN = 850, T_HOLD = 1250, T_OUT = 520;
+
+function shuffled(a) {
+  const c = a.slice();
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    const t = c[i]; c[i] = c[j]; c[j] = t;
+  }
+  return c;
+}
+function placeTag() {
+  if (!queue.length) queue = shuffled(words);
+  const word = queue.pop();
+  if (word.length + 2 >= cols || rows < 6) return;
+
+  /* skip the left quarter of the grid (it hangs off the screen edge
+     and would cut tags off); and only land on a run of cells that is
+     already lit, so the letters emerge from visible characters */
+  const minCol = Math.floor(cols * conf.minColF);
+  const maxCol = Math.max(minCol + 1, Math.min(cols - word.length - 1, Math.floor(cols * conf.maxColF)));
+  let bestRow = -1, bestCol = -1, bestScore = -1;
+  for (let tries = 0; tries < 40; tries++) {
+    const rLo = Math.max(2, Math.floor(rows * (conf.rowMinF || 0)));
+    const rHi = Math.min(rows - 3, Math.ceil(rows * (conf.rowMaxF || 1)));
+    const row = rLo + ((Math.random() * Math.max(1, rHi - rLo)) | 0);
+    const col = minCol + ((Math.random() * (maxCol - minCol)) | 0);
+    let minB = 1;
+    for (let k = 0; k < word.length; k++) {
+      const b = bright[row * cols + col + k];
+      if (b < minB) minB = b;
+    }
+    if (minB > bestScore) { bestScore = minB; bestRow = row; bestCol = col; }
+    if (minB > 0.55) break;
+  }
+  /* lift the chosen run so even its dimmest cell is clearly visible
+     before the letters start resolving */
+  for (let k = 0; k < word.length; k++) {
+    const i = bestRow * cols + bestCol + k;
+    if (bright[i] < 0.55) bright[i] = 0.55 + Math.random() * 0.3;
+  }
+  tag = { word, row: bestRow, col: bestCol, phase: "warm", t: 0, halo: 0 };
+}
+
+/* ---------- draw ---------- */
+const FPS = 22;
+const TICK = 1000 / FPS;
+let acc = 0, last = performance.now();
+
+function paint(dt) {
+  /* rain */
+  for (let c = 0; c < cols; c++) {
+    heads[c] += (0.24 + (c % 7) * 0.035) * (dt / TICK);
+    if (heads[c] - trails[c] > rows) {
+      heads[c] = -Math.random() * rows * 0.7;
+      trails[c] = 10 + Math.random() * 22;
+    }
+  }
+
+  /* tag lifecycle */
+  if (tag) {
+    tag.t += dt;
+    if (tag.phase === "warm") {
+      tag.halo = Math.min(1, tag.t / T_WARM);
+      if (tag.t >= T_WARM) { tag.phase = "in"; tag.t = 0; }
+    } else if (tag.phase === "in") {
+      tag.halo = Math.max(0, 1 - tag.t / T_IN);
+    } else {
+      tag.halo = 0;
+    }
+    if (tag.phase === "in" && tag.t >= T_IN) { tag.phase = "hold"; tag.t = 0; }
+    else if (tag.phase === "hold" && tag.t >= T_HOLD) { tag.phase = "out"; tag.t = 0; }
+    else if (tag.phase === "out" && tag.t >= T_OUT) {
+      tag = null;
+      untilNext = conf.gapMin + Math.random() * conf.gapVar;
+    }
+  } else {
+    untilNext -= dt;
+    if (untilNext <= 0) placeTag();
+  }
+
+  const dim = palette.dim, fg = palette.fg, blue = palette.blue;
+
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.font = fontPx + "px " + MONO;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+
+  for (let c = 0; c < cols; c++) {
+    /* the far side of the wall dissolves into nothing */
+    const depth = 1 - c / cols;
+    const colFade = Math.pow(depth, 0.9) * 0.25 + 0.75;
+    const head = heads[c];
+    const trail = trails[c];
+    const x = c * cw;
+
+    for (let r = 0; r < rows; r++) {
+      const i = r * cols + c;
+      const d = head - r;
+      let rain = 0;
+      if (d >= 0 && d < trail) rain = 1 - d / trail;
+
+      /* churn: faster where the rain is passing */
+      if (Math.random() < 0.14 + rain * 0.35) cells[i] = glyph();
+      if (Math.random() < 0.015) bright[i] = Math.random();
+
+      /* The cell churns random glyphs. Any frame it happens to show
+         its correct letter, it turns blue: right guesses light up, and
+         they get denser until the whole word stands in blue. Then the
+         word fades away and the cell rejoins the noise. */
+      let halo = 0;
+      if (tag && tag.halo > 0) {
+        const dr = r > tag.row ? r - tag.row : tag.row - r;
+        const dc = c < tag.col ? tag.col - c
+                 : c >= tag.col + tag.word.length ? c - (tag.col + tag.word.length - 1) : 0;
+        if (dr < 4 && dc < 7) {
+          const fall = 1 - (dr / 3.5 + dc / 6.5);
+          if (fall > 0) halo = fall * tag.halo;
+        }
+      }
+
+      let inTag = false, isRight = false, tagLevel = 0;
+      if (tag && tag.phase !== "warm" && r === tag.row && c >= tag.col && c < tag.col + tag.word.length) {
+        const k = c - tag.col;
+        const ch = tag.word[k];
+        if (tag.phase === "in") {
+          const local = Math.min(1, tag.t / T_IN);
+          inTag = true;
+          tagLevel = local;
+          /* rising chance of guessing right; churn every frame */
+          cells[i] = Math.random() < local * local ? ch : glyph();
+          isRight = cells[i] === ch;
+          if (!isRight) inTag = false;
+        } else if (tag.phase === "hold") {
+          inTag = true; isRight = true; tagLevel = 1;
+          cells[i] = ch;
+        } else {
+          /* fade: letters stay, blue and brightness drain away */
+          inTag = true; isRight = true;
+          tagLevel = Math.max(0, 1 - tag.t / T_OUT);
+          cells[i] = ch;
+        }
+      }
+
+      let a, cr, cg, cb;
+
+      if (inTag && isRight) {
+        /* blue tint at the cell's natural brightness; deepens as it converges */
+        const bl = 0.45 + 0.55 * tagLevel;
+        cr = dim[0] + (blue[0] - dim[0]) * bl;
+        cg = dim[1] + (blue[1] - dim[1]) * bl;
+        cb = dim[2] + (blue[2] - dim[2]) * bl;
+        a = Math.min(1, (0.30 + bright[i] * 0.50 + rain * 0.55 + 0.40 * tagLevel) * colFade * wallAlpha);
+      } else {
+        a = Math.min(1, (0.30 + bright[i] * 0.50 + rain * 0.55 + halo * 0.55) * colFade * wallAlpha);
+        const lift = rain * rain;
+        cr = dim[0] + (fg[0] - dim[0]) * lift;
+        cg = dim[1] + (fg[1] - dim[1]) * lift;
+        cb = dim[2] + (fg[2] - dim[2]) * lift;
+      }
+
+      if (a <= 0.015) continue;
+
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "rgb(" + (cr | 0) + "," + (cg | 0) + "," + (cb | 0) + ")";
+
+      if (inTag && isRight && tagLevel >= 1) {
+        ctx.shadowColor = "rgba(" + blue[0] + "," + blue[1] + "," + blue[2] + ",.6)";
+        ctx.shadowBlur = 8;
+      } else if (d >= 0 && d < 1.4) {
+        ctx.shadowColor = "rgba(" + fg[0] + "," + fg[1] + "," + fg[2] + ",.55)";
+        ctx.shadowBlur = 9;
+      } else {
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.fillText(cells[i], x, r * ch);
+    }
+  }
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 1;
+}
+
+function loop(now) {
+  const dt = Math.min(120, now - last);
+  last = now;
+  acc += dt;
+  if (acc >= TICK) {
+    paint(acc);
+    acc = 0;
+  }
+  requestAnimationFrame(loop);
+}
+
+if (REDUCED) {
+  placeTag();
+  if (tag) { tag.phase = "hold"; tag.t = 0; }
+  paint(TICK);
+} else {
+  requestAnimationFrame(loop);
+}
+}
+
+createWall("#wall", TAGS, { minColF: 0.25, maxColF: 1.0, gapMin: 900, gapVar: 900 });
+createWall("#wall2", ["AGI"], { minColF: 0.18, maxColF: 0.80, rowMinF: 0.38, rowMaxF: 0.60, gapMin: 2400, gapVar: 1800 });
+
+</script>
+
+</body>
+</html>
