@@ -203,11 +203,11 @@
   .beat.c { align-items: center; }
   .beat.c p { text-align: center; }
   .beat.turn p { color: var(--fg); font-weight: 400; }
-  .beat .fl {
+  .fl {
     color: inherit;
     transition: color 1.4s ease, text-shadow 1.4s ease;
   }
-  .beat .fl.lit {
+  .fl.lit {
     color: var(--blue);
     text-shadow: 0 0 24px rgba(var(--blue-r), .55);
     transition: none;
@@ -445,7 +445,7 @@
 const I18N = {
   en: {
     htmlLang: "en",
-    heroLabel: "Announcement",
+    heroLabel: "<span class=\"fl\">AGI</span> Announcement.",
     uY: "years", uD: "days", uH: "hrs", uM: "min", uS: "sec",
     arrivalLabel: "Estimated arrival",
     revLabel: "Revision",
@@ -499,7 +499,7 @@ const I18N = {
   },
   de: {
     htmlLang: "de",
-    heroLabel: "Ankündigung",
+    heroLabel: "<span class=\"fl\">AGI</span>-Ankündigung.",
     uY: "Jahre", uD: "Tage", uH: "Std", uM: "Min", uS: "Sek",
     arrivalLabel: "Voraussichtlich",
     revLabel: "Revision",
@@ -619,6 +619,18 @@ $("#lang").addEventListener("click", () => {
 });
 
 if (!REDUCED) {
+  (function pulseAgi(first) {
+    setTimeout(() => {
+      /* re-query: language switches rebuild the label */
+      const w = $(".hero .fl");
+      if (w) {
+        w.classList.add("lit");
+        setTimeout(() => w.classList.remove("lit"), 700);
+      }
+      pulseAgi(false);
+    }, first ? 1600 : 4500 + Math.random() * 4500);
+  })(true);
+
   const ctl = [$("#lang"), $("#theme")];
   let ctlIdx = 0;
   (function pulseNext() {
