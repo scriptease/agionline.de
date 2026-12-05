@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3ead3">
+<title>Werberäumer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="mast">
+  <button class="mast-title" id="home" type="button">Werbe<span>räumer</span></button>
+  <p class="mast-sub">Das Rätselspiel gegen nervige Werbung</p>
+</header>
+
+<main>
+  <section id="menu" class="view">
+    <div class="intro">
+      <h1>Räum die Werbung weg, ohne draufzuklicken.</h1>
+      <p>Auf jeder Seite liegt Werbung über dem Text. Finde heraus, wo man sie
+        wirklich schließt. Ein Klick auf die Werbung selbst ist wie eine Mine:
+        Dann geht noch mehr Werbung auf.</p>
+      <button class="btn btn-main" id="play-next" type="button">Spielen</button>
+    </div>
+    <div class="field" id="field" aria-label="Runden"></div>
+    <p class="menu-foot"><button class="link" id="open-sheet" type="button">Spickzettel mit allen Merksätzen ansehen</button></p>
+  </section>
+
+  <section id="play" class="view" hidden>
+    <div class="browser">
+      <div class="chrome" aria-hidden="true">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="address" id="address"></span>
+      </div>
+      <div class="stage" id="stage">
+        <article class="site" id="site"></article>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="hud">
+        <div class="hud-box"><span class="hud-label">Werbung übrig</span><span class="hud-value" id="hud-left">0</span></div>
+        <div class="hud-box"><span class="hud-label">Fehlklicks frei</span><span class="hud-value hearts" id="hud-lives"></span></div>
+        <div class="hud-box"><span class="hud-label">Zeit</span><span class="hud-value" id="hud-time">0:00</span></div>
+      </div>
+      <div class="coach" id="coach" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section id="sheet" class="view" hidden>
+    <div class="sheet-paper">
+      <h1>Spickzettel</h1>
+      <p class="sheet-sub">Acht Merksätze gegen Werbung im Internet</p>
+      <ol id="sheet-list"></ol>
+      <div class="sheet-actions">
+        <button class="btn btn-main" id="sheet-print" type="button">Drucken</button>
+        <button class="btn" id="sheet-back" type="button">Zur Übersicht</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="game.js"></script>
+</body>
+</html>
