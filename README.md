@@ -12,7 +12,7 @@ Everything is one file. `index.html` contains all markup, CSS, and JS. There is 
 - Dark and light theme, following `prefers-color-scheme`, same treatment.
 - `prefers-reduced-motion` disables the walls, reveals, and pulses.
 
-`werberaeumer/` is a separate static game served at `/werberaeumer/`. It is a copy of the `werberaeumer` repo: change it there and copy the three files over.
+`werberaeumer/` is a separate static game served at `/werberaeumer/`. It is a copy of the `werberaeumer` repo: change it there and copy its files over (part 2 lives in `teil2/`).
 
 ## Development
 

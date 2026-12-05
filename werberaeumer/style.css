@@ -64,7 +64,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .btn-main { background: var(--ink); color: var(--paper-2); box-shadow: 3px 3px 0 var(--red); }
 .btn-main:active { box-shadow: 0 0 0 var(--red); }
-.link { border: 0; background: none; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.link { border: 0; background: none; padding: 6px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Übersicht ---------- */
 
@@ -111,6 +111,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
 .n1 { color: #2456c4; } .n2 { color: #2c6e4f; } .n3 { color: #c5362b; } .n4 { color: #5a2d91; }
 .n5 { color: #8a4b12; } .n6 { color: #0d7c8c; } .n7 { color: #1b2742; } .n8 { color: #7a7466; }
 .menu-foot { margin: 26px 0 0; }
+.menu-foot + .menu-foot { margin-top: 6px; }
 
 /* ---------- Spiel ---------- */
 
@@ -407,6 +408,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
 .sheet-paper ol { margin: 0 0 24px; padding-left: 1.4em; }
 .sheet-paper li { margin-bottom: 12px; padding-left: 6px; font-size: 20px; line-height: 1.4; }
 .sheet-paper li::marker { color: var(--red); font: 700 22px var(--display); }
+.sheet-more { margin: 0 0 22px; padding: 10px 14px; border-left: 4px solid var(--red); font-style: italic; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ---------- Bewegung ---------- */
