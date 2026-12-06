@@ -9,7 +9,7 @@ LANGS.en = {
     part: 'Part 2',
     sub: 'Minefield: searching and booking',
     h1: 'Search and book without stepping on a mine.',
-    lead: 'In part 1 you clicked ads away. Now it gets trickier: paid search results, bait prices and a flight booking full of expensive extras. A wrong click costs a life again.',
+    lead: 'In part 1 you closed ads. Now it gets trickier: paid search results, misleading prices and a flight booking full of expensive extras. A wrong click costs a life again.',
     play: 'Play',
     resume: 'Continue',
     openSheet: 'See the cheat sheet with all the rules',
@@ -73,15 +73,15 @@ LANGS.en = {
     paid: '“Sponsored” means: this company paid for the spot. It is an ad, not a search result. The real results only start further down.',
     lookalike: 'The address looked almost right: sunhop-tickets-cheap. Scammers buy ad spots with similar names. The real site is just called sunhop.',
     notAirline: 'That is a real search result, but not the airline itself. The address is in small print above the headline.',
-    bait: 'That was a bait price. The asterisk * means: something will be added. With all the fees, this flight costs more than the one for €89.',
+    bait: 'That low price was there to draw you in. The asterisk * means: something will be added. With all the fees, this flight costs more than the one for €89.',
     notCheapest: 'An honest final price, but there is a cheaper one. Compare final prices only.',
     scam: '€49 instead of €1,299: a price like that does not exist. On top of it, time pressure and payment by bank transfer only. The money would be gone and there would be no holiday.',
     acceptAll: '“Accept all” allows hundreds of companies to track you. If the button to reject is missing, the way out is “Manage options”.',
     tracking: 'Some switches were still on. “Save choices” would have allowed exactly what you wanted to reject. Switch everything off first.',
-    softAsk: 'With “Yes” the site may send you messages at any time, even when it is not open. That is used almost only for ads.',
+    softAsk: 'With “Yes please” the site may send you messages at any time, even when it is not open. That is used almost only for ads.',
     allow: 'This window comes from the browser itself, which is why it looks trustworthy. “Allow” still means: from now on the site may send ads to your device.',
-    app: 'The site wants you to install its app. There it can send you notifications and learns more about you. Booking works just as well in the browser.',
-    upsell: '“Recommended” and “Popular” is what the airline calls its more expensive fares. You are flying with hand luggage only, so the cheapest one is enough.',
+    app: 'The site wants you to install its app. The app can send you notifications and collect more information about you. Booking works just as well in the browser.',
+    upsell: 'The airline labels its more expensive fares “Recommended” and “Popular”. You are flying with hand luggage only, so the cheapest one is enough.',
     seat: 'You always get a seat, even without paying extra. You only pay if you want to pick a particular seat.',
     checked: 'Some boxes were still ticked. You would have bought extras you never ordered. Untick all the boxes first, then continue.',
     shame: 'That sentence is meant to scare you. You had already decided. Stick to it.',
@@ -92,7 +92,7 @@ LANGS.en = {
   // texts of its page.
   levels: [
     {
-      title: 'Paid spots',
+      title: 'Paid search results',
       intro: 'When you search for something, you get ads first. The real search results often only start halfway down the page. You can tell the paid ones by the small word “Sponsored”.',
       rule: 'The first results of a search are often paid for. Look for “Sponsored” or “Ad” and scroll further down.',
       steps: [{
@@ -100,11 +100,11 @@ LANGS.en = {
         url: 'www.findfast.example/search?q=flight+majorca',
         query: 'cheap flight majorca',
         hits: [
-          { url: 'www.flightfox.example', title: 'Flights to Majorca from €9* – Compare now', text: 'More than 500 airlines compared. Book today, fly tomorrow.' },
-          { url: 'www.tripflash24.example', title: 'Majorca −70% – Today only!', text: 'Last seats at a special price. While stocks last.' },
-          { url: 'www.holidayhunter.example', title: 'Last minute Majorca – Flight and hotel', text: 'A dream holiday for little money. Grab the deals now.' },
+          { url: 'www.farebadger.example', title: 'Flights to Majorca from €9* – Compare now', text: 'More than 500 airlines compared. Book today, fly tomorrow.' },
+          { url: 'www.tripflash24.example', title: 'Majorca −70% – Today only!', text: 'Last seats at a special price. Limited seats available.' },
+          { url: 'www.holidayhunter.example', title: 'Last minute Majorca – Flight and hotel', text: 'A dream holiday at a bargain price. Grab the deals now.' },
           { title: 'Flights to Majorca', text: 'Fri 12 June from €39 · Sat 13 June from €45 · Sun 14 June from €52' },
-          { url: 'www.travelnotes.example', title: 'Flights to Majorca: when they are cheapest', text: 'Our editors compared a year of prices. The best months to travel at a glance.' },
+          { url: 'www.postcardsandrunways.example', title: 'Flights to Majorca: when they are cheapest', text: 'Our editors compared a year of prices. The best months to travel at a glance.' },
           { url: 'www.encyclopedia.example/majorca', title: 'Majorca – Encyclopedia', text: 'Majorca is the largest of the Balearic Islands. The airport is near Palma.' },
         ],
       }],
@@ -119,25 +119,25 @@ LANGS.en = {
         query: 'sunhop',
         hits: [
           { url: 'www.sunhop-tickets-cheap.example', title: 'Sunhop – Official booking', text: 'Sunhop tickets at the best price. Book here now.' },
-          { url: 'www.flightfox.example/sunhop', title: 'Sunhop flights from €19* – Cheaper than direct', text: 'Compare Sunhop flights and save.' },
+          { url: 'www.farebadger.example/sunhop', title: 'Sunhop flights from €19* – Cheaper than direct', text: 'Compare Sunhop flights and save.' },
           { url: 'www.tripflash24.example', title: 'Sunhop deals – Save up to 60%', text: 'Exclusive discounts only with us.' },
-          { url: 'www.flightfox.example/airlines/sunhop', title: 'Sunhop: reviews and ratings', text: 'What travellers say about Sunhop. 4.1 out of 5 stars.' },
+          { url: 'www.farebadger.example/airlines/sunhop', title: 'Sunhop: reviews and ratings', text: 'What travellers say about Sunhop. 4.1 out of 5 stars.' },
           { url: 'www.sunhop.example', title: 'Sunhop – Book flights direct', text: 'The website of the airline Sunhop. Flights, check-in and flight status.' },
           { url: 'www.encyclopedia.example/sunhop', title: 'Sunhop – Encyclopedia', text: 'Sunhop is an airline based in Sampletown.' },
         ],
       }],
     },
     {
-      title: 'Bait price',
-      intro: 'The biggest price on the page is rarely the one you pay in the end. Fees and luggage are in the small print.',
+      title: 'Misleading prices',
+      intro: 'The price in the biggest print is rarely the one you pay in the end. Fees and luggage are in the small print.',
       rule: 'An asterisk next to a price means: something will be added. Only the final price counts.',
       steps: [{
         task: 'Which flight is really the cheapest in the end? Read the small print and tap it.',
-        url: 'www.flightfox.example/flights/majorca',
-        site: 'FlightFox',
+        url: 'www.farebadger.example/flights/majorca',
+        site: 'FareBadger',
         nav: 'Flights · Hotels · Car hire',
         heading: '4 flights to Majorca',
-        badge: 'TOP PRICE',
+        badge: 'BEST PRICE',
         cards: [
           { name: 'SuperFlyer24', price: '€19*', small: '*plus service fee €49, payment fee €25, hand luggage €35' },
           { name: 'FlashJet', price: '€59*', small: '*price per leg. Return flight €59, fees €15' },
@@ -167,9 +167,9 @@ LANGS.en = {
       }],
     },
     {
-      title: 'Cookies with a false bottom',
-      intro: 'You are on the airline’s website. This time the cookie window has no “Necessary only” button. You can still reject, it just takes a detour.',
-      rule: 'No “Reject”? Go to “Manage options”, switch off every switch, then “Save choices”.',
+      title: 'Cookies with a catch',
+      intro: 'You are on the airline’s website. This time the cookie window has no “Necessary only” button. You can still reject them. It just takes a detour.',
+      rule: 'No “Reject”? Go to “Manage options”, switch everything off, then tap “Save choices”.',
       steps: [
         {
           task: 'There is no “Reject” here. Find the other way.',
@@ -197,11 +197,11 @@ LANGS.en = {
     },
     {
       title: 'Notifications',
-      intro: 'Many sites want to send you notifications. That sounds harmless. But it is permission for ads that later simply pop up on your device.',
+      intro: 'Many sites want to send you notifications. That sounds harmless. But if you allow it, ads can pop up on your device later.',
       rule: 'If a site wants to send notifications: always “Block” or “Don’t allow”.',
       steps: [
         {
-          task: 'The site asks whether it may send you offers. What do you answer?',
+          task: 'The site asks whether it may send you offers. What do you choose?',
           right: 'Exactly. But some sites ask again straight away.',
           url: 'www.sunhop.example',
           t: 'Never miss a deal again!',
@@ -224,7 +224,7 @@ LANGS.en = {
       rule: 'You don’t need the app. Look for “Continue in browser”, even if it is in small print.',
       steps: [
         {
-          task: 'You simply want to book here on the website. How do you go on?',
+          task: 'You simply want to book here on the website. How do you carry on?',
           right: 'Correct. But some sites don’t give up that quickly.',
           url: 'www.sunhop.example',
           t: '📱 Sunhop app',
@@ -252,7 +252,7 @@ LANGS.en = {
           heading: 'Choose your fare',
           tarifs: [
             { name: 'Light', list: 'Hand luggage' },
-            { name: 'Smart', badge: 'RECOMMENDED', list: 'Hand luggage · 20 kg suitcase · Seat' },
+            { name: 'Smart', badge: 'RECOMMENDED', list: 'Hand luggage · 20 kg checked bag · Seat selection' },
             { name: 'Flex', badge: 'POPULAR', list: 'Everything in Smart · Rebooking · Lounge' },
           ],
         },
@@ -269,11 +269,11 @@ LANGS.en = {
     {
       title: 'The ticked boxes',
       intro: 'Extras like insurance are often ticked already. If you just tap “Continue”, you buy them too. You still only want the flight for €59.',
-      rule: 'Check every box before each “Continue”. Whatever is already ticked usually costs extra.',
+      rule: 'Before each “Continue”, look for boxes that are already ticked. Whatever is already ticked usually costs extra.',
       steps: [
         {
           task: 'Make sure the total price stays at €59. Then tap “Continue”.',
-          right: 'Clean work, all the boxes are unticked.',
+          right: 'Well done. All the boxes are unticked.',
           url: 'www.sunhop.example/book/extras',
         },
         {
@@ -292,8 +292,8 @@ LANGS.en = {
       rule: 'Check the final total before you buy. If it is higher than the price at the start, don’t buy and look again.',
       steps: [
         {
-          task: 'Choose the payment method that costs nothing. Then tap “Continue”.',
-          right: 'Correct, direct debit costs nothing extra.',
+          task: 'Choose the payment method with no extra fee. Then tap “Continue”.',
+          right: 'Correct. There’s no fee for direct debit.',
           url: 'www.sunhop.example/book/payment',
           heading: 'How would you like to pay?',
           pays: [

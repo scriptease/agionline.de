@@ -5,20 +5,20 @@ window.LANGS = window.LANGS || {};
 LANGS.en = {
   name: ['Ad', 'sweeper'],
   ui: {
-    sub: 'The puzzle game against annoying ads',
+    sub: 'A puzzle game about closing annoying ads',
     h1: 'Clear the ads without clicking on them.',
-    lead: 'On every page, ads cover the text. Work out where they really close. Clicking the ad itself is like stepping on a mine: even more ads pop up.',
+    lead: 'On every page, ads cover the text. Find the spot that really closes them. Clicking the ad itself is like stepping on a mine: even more ads pop up.',
     play: 'Play',
     resume: 'Continue',
     openSheet: 'See the cheat sheet with all the rules',
-    moreMenu: 'Ads are not everything.',
+    moreMenu: 'There’s more than ads to watch out for.',
     moreLink: 'On to part 2: searching and booking',
     hudLeft: 'Ads left',
     hudLives: 'Misclicks left',
     hudTime: 'Time',
     sheetTitle: 'Cheat sheet',
-    sheetSub: 'Eight rules against ads on the internet',
-    sheetMore: 'That was not everything. Searching and booking have traps of their own:',
+    sheetSub: 'Eight rules for dealing with online ads',
+    sheetMore: 'There’s more to watch out for. Searching and booking have traps of their own:',
     sheetMoreLink: 'on to part 2',
     print: 'Print',
     toMenu: 'Back to overview',
@@ -45,7 +45,7 @@ LANGS.en = {
     waitText: 'The video ad will show “Skip” in a moment. Don’t click anything until then.',
     close: 'Close',
   },
-  praise: ['Nicely closed!', 'Just like that!', 'Gone!', 'Correct!'],
+  praise: ['Well done!', 'Just like that!', 'Gone!', 'Correct!'],
   sites: [
     {
       name: 'Country Kitchen', url: 'www.countrykitchen.example/recipes/apple-cake',
@@ -93,7 +93,7 @@ LANGS.en = {
       variants: [
         { t: 'SUMMER SALE', s: 'Up to 70% off everything!', b: 'Shop now' },
         { t: 'Wonder Pan PRO', s: 'Never burn food again! Only €19.99', b: 'See the deal' },
-        { t: 'Mallorca from €199', s: '7 days of sun, flight and hotel', b: 'Book now' },
+        { t: 'Majorca from €199', s: '7 days of sun, flight and hotel', b: 'Book now' },
         { t: 'Lose weight in your sleep?', s: 'This trick leaves doctors speechless', b: 'Learn more' },
       ],
       wrong: 'You clicked on the ad. That takes you to some other website. Only the small X in the corner closes it.',
@@ -101,13 +101,13 @@ LANGS.en = {
     },
     fakeButton: {
       t: 'Hearing aids at no cost', s: 'Today only: claim your free trial!', b: '✖ CLOSE',
-      wrong: 'The big “Close” button is part of the ad. It opens the ad instead of closing it. The real X is small and easy to miss.',
-      right: 'Exactly. The big button was a trap, the small X is the real one.',
+      wrong: 'The big “CLOSE” button is part of the ad. It opens the ad instead of closing it. The real X is small and easy to miss.',
+      right: 'Exactly. The big button was a trap. The small X is the real one.',
     },
     fakeX: {
       t: 'Miracle Mattress', s: 'Back pain? Gone in 7 nights!', hint: '⬆ Close here',
-      wrong: 'The big red X is only painted on and belongs to the ad picture. The real X is small, grey and sits right at the edge.',
-      right: 'Correct. The eye-catching X was only painted on.',
+      wrong: 'The big red X is just part of the picture in the ad. The real X is small, grey and sits right at the edge.',
+      right: 'Correct. The eye-catching X was just part of the picture.',
     },
     keks: {
       t: '🍪 We value your privacy', s: 'We and our 847 partners use cookies to show you relevant ads.',
@@ -129,13 +129,13 @@ LANGS.en = {
     countdown: {
       product: 'Mega Vacuum X9000', label: 'Ad', wait: 'Ad ends in', skip: 'Skip ✕',
       wrong: 'Too impatient. With this ad, “Skip” only appears after a few seconds. Just wait.',
-      right: 'Well waited. You only clicked once “Skip” was there.',
+      right: 'Well done for waiting. You clicked when “Skip” appeared.',
     },
     newsletter: {
       t: 'Never miss a thing!', s: 'Sign up and get our best tips every day.',
       input: 'Your email address', b: 'Sign up', no: 'No thanks, I don’t want to learn anything new',
-      wrong: 'Here you are supposed to hand over your email address. After that you get advertising emails every day. Look for the small “No thanks” text.',
-      right: 'Exactly. With no X, the small “No thanks” text does the job.',
+      wrong: 'Here you are supposed to hand over your email address. After that you get advertising emails every day. Look for the small text that starts with “No thanks”.',
+      right: 'Exactly. With no X, the small text that starts with “No thanks” does the job.',
     },
     exit: {
       t: 'STOP! Don’t go yet!', s: 'Just for you: a €10 voucher. Expires in 2 minutes!',
@@ -162,23 +162,23 @@ LANGS.en = {
     },
     {
       title: 'Cookies',
-      intro: 'Almost every site asks about “cookies”. The big button allows everything. Take the small one: “Necessary only”.',
+      intro: 'Almost every site asks about “cookies”. The big button allows everything. Choose the smaller button: “Necessary only”.',
       rule: 'For cookies choose “Necessary only” or “Reject all”, never “Accept all”.',
     },
     {
       title: 'False alarm',
-      intro: 'Now come the lies: virus warnings and prizes. Both are ads. Don’t be alarmed, don’t get excited, just look for the X.',
+      intro: 'Now come the lies: virus warnings and prizes. Both are ads. Don’t panic or get excited. Just look for the X.',
       rule: 'A website cannot check your device. Virus warnings and prizes in the browser are always lies.',
     },
     {
       title: 'Patience',
-      intro: 'Some ads can only be closed after a few seconds. And some X’s are only painted on. Take a calm look.',
-      rule: 'Sometimes the X only appears after a few seconds. Wait, don’t click.',
+      intro: 'Some ads can only be closed after a few seconds. And some X’s are just part of the picture. Take a moment to look carefully.',
+      rule: 'Sometimes the X only appears after a few seconds. Wait. Don’t click.',
     },
     {
       title: 'No thanks',
-      intro: 'Here the X is sometimes missing altogether. Then there is a small, inconspicuous text such as “No thanks”.',
-      rule: 'No X? Then look for the small “No thanks” text.',
+      intro: 'Here the X is sometimes missing altogether. Then there is a small, inconspicuous line of text that starts with “No”.',
+      rule: 'No X? Then look for the small text that starts with “No”.',
     },
     {
       title: 'In disguise',

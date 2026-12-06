@@ -32,12 +32,12 @@ LANGS.es = {
     onward: 'Seguimos',
     miss: 'Fallo',
     missTitle: 'Era una mina',
-    hint: 'Aviso',
-    hintTitle: 'Aquí estás bien',
+    hint: 'Pista',
+    hintTitle: 'Estás en la página correcta',
     hintText: '«Atrás» solo hace falta cuando una página no te parece de fiar.',
     lost: 'Demasiados fallos',
     lostTitle: 'Has pisado demasiadas minas',
-    lostText: 'No pasa nada, inténtalo otra vez.',
+    lostText: 'No pasa nada. Inténtalo otra vez.',
     retry: 'Intentar de nuevo',
     again: 'Otra vez',
     won: 'Conseguido',
@@ -70,20 +70,20 @@ LANGS.es = {
     ],
   },
   why: {
-    paid: '«Patrocinado» significa: esta empresa ha pagado por ese sitio. Es publicidad y no un resultado de búsqueda. Los resultados de verdad empiezan más abajo.',
+    paid: '«Patrocinado» significa: esta empresa ha pagado para aparecer ahí. Es publicidad y no un resultado de búsqueda. Los resultados de verdad empiezan más abajo.',
     lookalike: 'La dirección parecía casi correcta: vuelasol-billetes-baratos. Los estafadores compran anuncios con nombres parecidos. La página de verdad se llama solo vuelasol.',
     notAirline: 'Es un resultado de búsqueda de verdad, pero no es la aerolínea. La dirección está en pequeño encima del título.',
-    bait: 'Era un precio gancho. El asterisco * significa: todavía se suma algo. Con todos los cargos, este vuelo sale más caro que el de 89 €.',
+    bait: 'Era un precio gancho. El asterisco * significa: hay gastos que no están en ese precio. Con todos los cargos, este vuelo sale más caro que el de 89 €.',
     notCheapest: 'Un precio final honesto, pero hay otro más barato. Compara solo los precios finales.',
     scam: '49 € en lugar de 1.299 €: un precio así no existe. Además hay prisa y solo se puede pagar por transferencia. El dinero desaparecería y el viaje no existe.',
     acceptAll: '«Aceptar todo» permite que cientos de empresas te sigan. Si falta el botón para rechazar, el camino pasa por «Configurar».',
     tracking: 'Todavía había interruptores encendidos. Con «Guardar selección» habrías permitido justo lo que querías rechazar. Primero apágalo todo.',
-    softAsk: 'Con «Sí» la página puede enviarte avisos en cualquier momento, aunque no esté abierta. Se usa casi solo para publicidad.',
+    softAsk: 'Con «Sí, claro» la página puede enviarte avisos en cualquier momento, aunque no esté abierta. Se usa casi solo para publicidad.',
     allow: 'Esta ventana viene del propio navegador y por eso parece seria. Aun así, «Permitir» significa: desde ahora la página puede enviarte publicidad al dispositivo.',
-    app: 'La página quiere que instales su aplicación. Ahí puede enviarte notificaciones y averigua más sobre ti. Reservar en el navegador funciona igual.',
-    upsell: '«Recomendada» y «Popular» es lo que la aerolínea dice de sus tarifas más caras. Solo llevas equipaje de mano, así que basta con la más barata.',
+    app: 'La página quiere que instales su aplicación. La aplicación puede enviarte notificaciones y recoger más datos sobre ti. Reservar en el navegador funciona igual.',
+    upsell: 'La aerolínea llama «Recomendada» y «Popular» a sus tarifas más caras. Solo llevas equipaje de mano, así que basta con la más barata.',
     seat: 'Siempre te dan un asiento, también sin pagar más. Solo pagas si quieres elegir un asiento concreto.',
-    checked: 'Todavía había casillas marcadas. Habrías comprado extras que nunca pediste. Primero quita todas las marcas y después continúa.',
+    checked: 'Todavía había casillas marcadas. Habrías comprado extras que nunca pediste. Primero desmarca todas las casillas y después continúa.',
     shame: 'Esa frase quiere meterte miedo. Ya habías decidido. No cambies de opinión.',
     fee: 'Esta forma de pago tiene un recargo y aun así ya estaba elegida. Debajo hay una sin coste adicional.',
     sneak: 'En el resumen había vuelto a aparecer un extra, ya marcado. Antes de comprar, comprueba siempre el importe final.',
@@ -92,8 +92,8 @@ LANGS.es = {
   // texts of its page.
   levels: [
     {
-      title: 'Puestos pagados',
-      intro: 'Quien busca algo recibe primero publicidad. Los resultados de verdad suelen empezar hacia la mitad de la página. Los pagados se reconocen por la palabra pequeña «Patrocinado».',
+      title: 'Resultados patrocinados',
+      intro: 'Quien busca algo recibe primero publicidad. Los resultados de verdad suelen empezar hacia la mitad de la página. Los pagados se reconocen por la etiqueta «Patrocinado» en letra pequeña.',
       rule: 'Los primeros resultados de una búsqueda suelen ser pagados. Fíjate en «Patrocinado» o «Anuncio» y sigue bajando.',
       steps: [{
         task: 'Toca un resultado de verdad, es decir, uno sin «Patrocinado». Para eso tienes que deslizar la página hacia abajo.',
@@ -101,10 +101,10 @@ LANGS.es = {
         query: 'vuelo mallorca barato',
         hits: [
           { url: 'www.vuelozorro.example', title: 'Vuelos a Mallorca desde 9 €* – Compara ahora', text: 'Más de 500 aerolíneas comparadas. Reserva hoy, vuela mañana.' },
-          { url: 'www.viajerayo24.example', title: 'Mallorca −70 % – ¡Solo hoy!', text: 'Últimas plazas a precio especial. Hasta agotar existencias.' },
-          { url: 'www.cazaofertas.example', title: 'Mallorca de última hora – Vuelo y hotel', text: 'Vacaciones de ensueño por poco dinero. Consigue ya las ofertas.' },
+          { url: 'www.viajerayo24.example', title: 'Mallorca −70 % – ¡Solo hoy!', text: 'Últimas plazas a precio especial. Hasta que se agoten las plazas.' },
+          { url: 'www.cazaofertas.example', title: 'Ofertas de última hora a Mallorca – Vuelo y hotel', text: 'Vacaciones de ensueño por poco dinero. Consigue ya las ofertas.' },
           { title: 'Vuelos a Mallorca', text: 'Vie. 12/06 desde 39 € · Sáb. 13/06 desde 45 € · Dom. 14/06 desde 52 €' },
-          { url: 'www.rumbosur.example', title: 'Vuelos a Mallorca: cuándo salen más baratos', text: 'Nuestra redacción ha comparado los precios de un año. Los mejores meses para viajar, de un vistazo.' },
+          { url: 'www.postalesypistas.example', title: 'Vuelos a Mallorca: cuándo salen más baratos', text: 'Nuestra redacción ha comparado los precios de un año. Los mejores meses para viajar, de un vistazo.' },
           { url: 'www.enciclopedia.example/mallorca', title: 'Mallorca – Enciclopedia', text: 'Mallorca es la isla más grande de las Baleares. El aeropuerto está junto a Palma.' },
         ],
       }],
@@ -119,7 +119,7 @@ LANGS.es = {
         query: 'vuelasol',
         hits: [
           { url: 'www.vuelasol-billetes-baratos.example', title: 'Vuelasol – Reserva oficial', text: 'Billetes de Vuelasol al mejor precio. Reserva aquí ahora.' },
-          { url: 'www.vuelozorro.example/vuelasol', title: 'Vuelos de Vuelasol desde 19 €* – Más barato que directo', text: 'Compara vuelos de Vuelasol y ahorra.' },
+          { url: 'www.vuelozorro.example/vuelasol', title: 'Vuelos de Vuelasol desde 19 €* – Más barato que con la aerolínea', text: 'Compara vuelos de Vuelasol y ahorra.' },
           { url: 'www.viajerayo24.example', title: 'Ofertas de Vuelasol – Ahorra hasta un 60 %', text: 'Descuentos exclusivos solo con nosotros.' },
           { url: 'www.vuelozorro.example/aerolineas/vuelasol', title: 'Vuelasol: opiniones y valoraciones', text: 'Lo que dicen los viajeros sobre Vuelasol. 4,1 de 5 estrellas.' },
           { url: 'www.vuelasol.example', title: 'Vuelasol – Reserva tus vuelos directamente', text: 'La página de la aerolínea Vuelasol. Vuelos, facturación y estado del vuelo.' },
@@ -129,13 +129,13 @@ LANGS.es = {
     },
     {
       title: 'Precio gancho',
-      intro: 'El precio más grande de la página casi nunca es el que pagas al final. Los cargos y el equipaje están en la letra pequeña.',
-      rule: 'Un asterisco junto al precio significa: todavía se suma algo. Solo cuenta el precio final.',
+      intro: 'El precio en letras más grandes casi nunca es el que pagas al final. Los cargos y el equipaje están en la letra pequeña.',
+      rule: 'Un asterisco junto al precio significa: hay gastos que no están en ese precio. Solo cuenta el precio final.',
       steps: [{
         task: '¿Qué vuelo es de verdad el más barato al final? Lee la letra pequeña y tócalo.',
         url: 'www.vuelozorro.example/vuelos/mallorca',
         site: 'VueloZorro',
-        nav: 'Vuelos · Hoteles · Coches',
+        nav: 'Vuelos · Hoteles · Coches de alquiler',
         heading: '4 vuelos a Mallorca',
         badge: 'MEJOR PRECIO',
         cards: [
@@ -162,18 +162,18 @@ LANGS.es = {
         per: 'por persona',
         stars: '★★★★★ 12.847 clientes encantados',
         buy: 'Reservar ahora',
-        small: 'Pago solo por transferencia por adelantado. Sin cancelación. Contacto solo mediante el formulario.',
+        small: 'Solo se admite el pago por adelantado mediante transferencia bancaria. Sin cancelación. Contacto solo mediante el formulario.',
         bank: 'Ver los datos bancarios para la transferencia',
       }],
     },
     {
-      title: 'Galletas con doble fondo',
+      title: 'Cookies con trampa',
       intro: 'Estás en la página de la aerolínea. Esta vez a la ventana de cookies le falta el botón «Solo necesarias». Aun así se puede rechazar, pero dando un rodeo.',
-      rule: '¿Falta «Rechazar»? Ve a «Configurar», apaga todos los interruptores y después «Guardar selección».',
+      rule: '¿Falta «Rechazar»? Ve a «Configurar», apaga todos los interruptores y después toca «Guardar selección».',
       steps: [
         {
           task: 'Aquí no hay «Rechazar». Encuentra el otro camino.',
-          right: 'Correcto, por «Configurar» se sigue.',
+          right: 'Correcto, el camino pasa por «Configurar».',
           url: 'www.vuelasol.example',
           t: '🍪 Valoramos tu privacidad',
           s: 'Nosotros y nuestros 847 socios usamos cookies para mostrarte publicidad a tu medida.',
@@ -197,7 +197,7 @@ LANGS.es = {
     },
     {
       title: 'Notificaciones',
-      intro: 'Muchas páginas quieren enviarte notificaciones. Suena inofensivo. Pero es el permiso para publicidad que después aparece sin más en tu dispositivo.',
+      intro: 'Muchas páginas quieren enviarte notificaciones. Suena inofensivo. Pero si das permiso, más adelante pueden aparecer anuncios en tu dispositivo.',
       rule: 'Si una página quiere enviar notificaciones: siempre «Bloquear» o «No permitir».',
       steps: [
         {
@@ -243,7 +243,7 @@ LANGS.es = {
     {
       title: 'La tarifa cara',
       intro: 'Ahora reservas con la aerolínea. Solo llevas equipaje de mano y quieres pagar lo menos posible. La página quiere venderte más.',
-      rule: '«Recomendada» y «Popular» casi siempre significan: más cara. Elige solo lo que de verdad necesitas.',
+      rule: 'Las tarifas marcadas como «Recomendada» o «Popular» suelen ser más caras. Elige solo lo que de verdad necesitas.',
       steps: [
         {
           task: 'Solo necesitas equipaje de mano. Elige la tarifa adecuada.',
@@ -252,7 +252,7 @@ LANGS.es = {
           heading: 'Elige tu tarifa',
           tarifs: [
             { name: 'Light', list: 'Equipaje de mano' },
-            { name: 'Smart', badge: 'RECOMENDADA', list: 'Equipaje de mano · Maleta 20 kg · Asiento' },
+            { name: 'Smart', badge: 'RECOMENDADA', list: 'Equipaje de mano · Maleta facturada 20 kg · Elección de asiento' },
             { name: 'Flex', badge: 'POPULAR', list: 'Todo lo de Smart · Cambios · Sala VIP' },
           ],
         },
@@ -280,20 +280,20 @@ LANGS.es = {
           task: 'La página vuelve a preguntar. Mantén tu decisión.',
           url: 'www.vuelasol.example/reservar/extras',
           t: '¿De verdad quieres viajar sin seguro?',
-          s: 'Un accidente en vacaciones puede costar enseguida 10.000 €.',
+          s: 'Un accidente en vacaciones puede costar fácilmente 10.000 €.',
           yes: 'Sí, asegurarme (24 €)',
           no: 'No, arriesgo mis vacaciones',
         },
       ],
     },
     {
-      title: 'La caja',
+      title: 'El pago',
       intro: 'Justo antes de terminar intentan otra vez subir el precio: con la forma de pago y con extras que vuelven a escondidas.',
       rule: 'Antes de comprar, comprueba el importe final. Si es más alto que el precio del principio, no compres y revisa.',
       steps: [
         {
-          task: 'Elige la forma de pago que no cuesta nada. Después toca «Continuar».',
-          right: 'Correcto, la domiciliación no cuesta nada más.',
+          task: 'Elige la forma de pago sin recargo. Después toca «Continuar».',
+          right: 'Correcto, la domiciliación no tiene recargo.',
           url: 'www.vuelasol.example/reservar/pago',
           heading: '¿Cómo quieres pagar?',
           pays: [
@@ -303,10 +303,10 @@ LANGS.es = {
           ],
         },
         {
-          task: 'Última mirada antes de comprar: ¿el precio total es de 59 €? Solo entonces compra.',
+          task: 'Antes de pagar, comprueba una última vez: ¿el precio total es de 59 €? Solo entonces compra.',
           url: 'www.vuelasol.example/reservar/revisar',
           heading: 'Tu reserva',
-          rush: 'Precio garantizado solo {t} más',
+          rush: 'Precio garantizado solo durante {t}',
           line: 'Vuelo a Mallorca, tarifa Light',
           flex: { label: 'Protección Flex', note: 'Cambios gratis · preseleccionada para ti' },
           buy: 'Pagar ahora',
