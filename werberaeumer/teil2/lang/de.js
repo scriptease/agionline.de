@@ -78,7 +78,7 @@ LANGS.de = {
     scam: '49 € statt 1.299 €: So einen Preis gibt es nicht. Dazu Zeitdruck und Zahlung nur per Überweisung. Das Geld wäre weg und die Reise gibt es nicht.',
     acceptAll: '„Alle akzeptieren“ erlaubt Hunderten Firmen, dich zu verfolgen. Fehlt der Knopf zum Ablehnen, führt der Weg über „Einstellungen“.',
     tracking: 'Da waren noch Schalter an. Mit „Auswahl speichern“ hättest du genau das erlaubt, was du ablehnen wolltest. Erst alles ausschalten.',
-    softAsk: 'Mit „Ja“ darf dir die Seite jederzeit Meldungen schicken, auch wenn sie gar nicht offen ist. Das wird fast nur für Werbung benutzt.',
+    softAsk: 'Mit „Ja, gerne“ darf dir die Seite jederzeit Meldungen schicken, auch wenn sie gar nicht offen ist. Das wird fast nur für Werbung benutzt.',
     allow: 'Dieses Fenster kommt vom Browser selbst und sieht deshalb seriös aus. „Zulassen“ heißt trotzdem: Die Seite darf dir ab jetzt Werbung aufs Gerät schicken.',
     app: 'Die Seite will, dass du ihre App installierst. Dort kann sie dir Mitteilungen schicken und erfährt mehr über dich. Buchen geht im Browser genauso.',
     upsell: '„Empfohlen“ und „Beliebt“ sagt die Fluglinie über ihre teureren Tarife. Du fliegst nur mit Handgepäck, dafür reicht der billigste.',

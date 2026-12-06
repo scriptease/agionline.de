@@ -127,7 +127,7 @@ LANGS.en = {
       right: 'Correct. Prizes like that do not exist.',
     },
     countdown: {
-      product: 'Mega Vacuum X9000', label: 'Ad', wait: 'Ad ends in', skip: 'Skip ✕',
+      product: 'Mega Vacuum X9000', label: 'Ad', wait: 'Skip in', skip: 'Skip ✕',
       wrong: 'Too impatient. With this ad, “Skip” only appears after a few seconds. Just wait.',
       right: 'Well done for waiting. You clicked when “Skip” appeared.',
     },
@@ -173,7 +173,7 @@ LANGS.en = {
     {
       title: 'Patience',
       intro: 'Some ads can only be closed after a few seconds. And some X’s are just part of the picture. Take a moment to look carefully.',
-      rule: 'Sometimes the X only appears after a few seconds. Wait. Don’t click.',
+      rule: 'Sometimes “Skip” only appears after a few seconds. Wait. Don’t click.',
     },
     {
       title: 'No thanks',

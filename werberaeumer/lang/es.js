@@ -127,7 +127,7 @@ LANGS.es = {
       right: 'Correcto. Esos premios no existen.',
     },
     countdown: {
-      product: 'Megaaspiradora X9000', label: 'Anuncio', wait: 'El anuncio termina en', skip: 'Saltar ✕',
+      product: 'Megaaspiradora X9000', label: 'Anuncio', wait: 'Saltar en', skip: 'Saltar ✕',
       wrong: 'Todavía era pronto. En este anuncio, «Saltar» aparece al cabo de unos segundos. Solo hay que esperar.',
       right: 'Has esperado a que apareciera «Saltar». ¡Bien hecho!',
     },
@@ -173,7 +173,7 @@ LANGS.es = {
     {
       title: 'Paciencia',
       intro: 'Algunos anuncios solo se pueden cerrar pasados unos segundos. Y algunas X solo están dibujadas. Mira con calma.',
-      rule: 'A veces la X aparece al cabo de unos segundos. Espera. No hagas clic.',
+      rule: 'A veces «Saltar» aparece al cabo de unos segundos. Espera. No hagas clic.',
     },
     {
       title: 'No, gracias',

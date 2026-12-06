@@ -127,7 +127,7 @@ LANGS.de = {
       right: 'Richtig. Solche Gewinne gibt es nicht.',
     },
     countdown: {
-      product: 'Mega-Staubsauger X9000', label: 'Anzeige', wait: 'Werbung endet in', skip: 'Überspringen ✕',
+      product: 'Mega-Staubsauger X9000', label: 'Anzeige', wait: 'Überspringen in', skip: 'Überspringen ✕',
       wrong: 'Zu ungeduldig. Bei dieser Werbung erscheint „Überspringen“ erst nach ein paar Sekunden. Einfach abwarten.',
       right: 'Gut gewartet. Erst als „Überspringen“ da war, hast du geklickt.',
     },
@@ -173,7 +173,7 @@ LANGS.de = {
     {
       title: 'Geduld',
       intro: 'Manche Werbung lässt sich erst nach ein paar Sekunden schließen. Und manches X ist nur aufgemalt. In Ruhe hinschauen.',
-      rule: 'Manchmal erscheint das X erst nach ein paar Sekunden. Abwarten, nicht klicken.',
+      rule: 'Manchmal erscheint „Überspringen“ erst nach ein paar Sekunden. Abwarten, nicht klicken.',
     },
     {
       title: 'Nein danke',
