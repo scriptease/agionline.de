@@ -1,321 +1,253 @@
 'use strict';
 
+// All visible text comes from T: the lang/*.js file the page loaded (see ../i18n.js).
+
 const MAX_LIVES = 3;
 const STORE_KEY = 'werberaeumer-teil2';
+const U = T.ui;
+const C = T.c;
+const BLUE = '#0369a1';
 
 // Page building blocks. Inside a page, data-act decides what a click does:
 //   ok     the right answer, goes to the next step
-//   trap   a mine, data-why names the explanation in WHY
+//   trap   a mine, data-why names the explanation in T.why
 //   toggle checkbox, radio: one of a group
 //   next   "continue" button: a mine while a selected option still has data-why
+const acts = (act, why) => `data-act="${act}"${why ? ` data-why="${why}"` : ''}`;
+
 const head = (name, nav) => `<div class="site-head"><b>${name}</b><span>${nav}</span></div>`;
 
-const hit = ({ act, why, paid, url, title, text }) => `
-  <button type="button" class="hit" data-act="${act}"${why ? ` data-why="${why}"` : ''}>
-    <span class="hit-line">${paid ? '<span class="hit-tag">Gesponsert</span>' : ''}<span class="hit-url">${url}</span></span>
-    <span class="hit-title">${title}</span>
-    <span class="hit-text">${text}</span>
+const hit = (act, why, paid, h) => `
+  <button type="button" class="hit${h.url ? '' : ' hit-box'}" ${acts(act, why)}>
+    <span class="hit-line">${paid ? `<span class="hit-tag">${C.paid}</span>` : ''}${h.url ? `<span class="hit-url">${h.url}</span>` : ''}</span>
+    <span class="hit-title">${h.title}</span>
+    <span class="hit-text">${h.text}</span>
   </button>`;
 
 const findPage = (query, hits) => `
-  <div class="find-head"><span class="find-logo">Suchfix</span><span class="find-field">${query}</span></div>
+  <div class="find-head"><span class="find-logo">${C.find}</span><span class="find-field">${query}</span></div>
   <div class="hits">${hits.join('')}</div>`;
 
-const card = ({ act, why, badge, name, price, small }) => `
-  <button type="button" class="karte${badge ? ' karte-top' : ''}" data-act="${act}"${why ? ` data-why="${why}"` : ''}>
+const card = (act, why, badge, c) => `
+  <button type="button" class="karte${badge ? ' karte-top' : ''}" ${acts(act, why)}>
     ${badge ? `<span class="karte-badge">${badge}</span>` : ''}
-    <span class="karte-info"><span class="marke">${name}</span><span>Fr. 12.06. · 06:40 bis 09:05 · direkt</span><span class="klein">${small}</span></span>
-    <span class="preis">${price}</span>
+    <span class="karte-info"><span class="marke">${c.name}</span><span>${C.flight}</span><span class="klein">${c.small}</span></span>
+    <span class="preis">${c.price}</span>
   </button>`;
 
-const tarif = ({ act, why, badge, name, price, list }) => `
-  <button type="button" class="tarif${badge ? ' karte-top' : ''}" data-act="${act}"${why ? ` data-why="${why}"` : ''}>
-    ${badge ? `<span class="karte-badge">${badge}</span>` : ''}
-    <b>${name}</b><span class="preis">${price} €</span><span class="klein">${list}</span>
+const tarif = (act, why, price, t) => `
+  <button type="button" class="tarif${t.badge ? ' karte-top' : ''}" ${acts(act, why)}>
+    ${t.badge ? `<span class="karte-badge">${t.badge}</span>` : ''}
+    <b>${t.name}</b><span class="preis">${T.money(price)}</span><span class="klein">${t.list}</span>
   </button>`;
 
-const crumbs = active => `<div class="schritte">${['Tarif', 'Sitzplatz', 'Extras', 'Zahlung']
+const crumbs = active => `<div class="schritte">${C.crumbs
   .map((s, i) => `<span${i === active ? ' class="hier"' : ''}>${i + 1} ${s}</span>`).join('')}</div>`;
 
-const opt = ({ kind, on, why, price, label, note }) => `
-  <button type="button" class="opt ${kind}${on ? ' on' : ''}" data-act="${kind === 'check' ? 'toggle' : 'radio'}"${why ? ` data-why="${why}"` : ''} data-price="${price || 0}">
-    <span class="opt-text">${label}<small>${note}</small></span>${price === undefined ? '' : `<b>${price ? `+ ${price} €` : '0 €'}</b>`}
+// price undefined: a switch without a price (cookie settings).
+const opt = ({ kind, on, why, price }, o) => `
+  <button type="button" class="opt ${kind}${on ? ' on' : ''}" ${acts(kind === 'check' ? 'toggle' : 'radio', why)} data-price="${price || 0}">
+    <span class="opt-text">${o.label}<small>${o.note}</small></span>${price === undefined ? '' : `<b>${price ? '+ ' : ''}${T.money(price)}</b>`}
   </button>`;
 
-const total = '<div class="summe"><span>Gesamtpreis</span><b data-total="59"></b></div>';
+const total = `<div class="summe"><span>${C.total}</span><b data-total="59"></b></div>`;
+const button = (act, why, label, extra = '') => `<button type="button" class="kauf${extra}" ${acts(act, why)}>${label}</button>`;
+const small = (act, label) => `<button type="button" class="tiny-link" data-act="${act}">${label}</button>`;
+const timer = (text, seconds) => text.replace('{t}', `<b data-timer="${seconds}">${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}</b>`);
 
-const flight = (step, body) => `${head('Sonnenflug', 'Flüge · Mein Flug · Hilfe')}${crumbs(step)}<div class="site-body">${body}</div>`;
+const flight = (step, body) => `${head(C.airline, C.airlineNav)}${crumbs(step)}<div class="site-body">${body}</div>`;
 
-const home = `${head('Sonnenflug', 'Flüge · Mein Flug · Hilfe')}<div class="site-body">
-  <h3>Auf nach Mallorca</h3><div class="site-hero">✈️</div>
-  <p>Täglich ab 12 Flughäfen in die Sonne. Hin- und Rückflug schon ab 59 €.</p>
-  <p><span class="site-action">Flug suchen</span></p></div>`;
+const home = `${head(C.airline, C.airlineNav)}<div class="site-body">
+  <h3>${C.homeTitle}</h3><div class="site-hero">✈️</div>
+  <p>${C.homeText}</p>
+  <p><span class="site-action">${C.homeAction}</span></p></div>`;
 
 const veil = '<div class="schleier"></div>';
 
 const seats = Array.from({ length: 30 }, (_, i) => `<i${i % 4 === 1 || i % 7 === 0 ? ' class="weg"' : ''}></i>`).join('');
 
-const extras = on => [
-  opt({ kind: 'check', on, why: 'checked', price: 24, label: 'Reiseschutz Premium', note: 'Von 9 von 10 Reisenden gewählt' }),
-  opt({ kind: 'check', on, why: 'checked', price: 9, label: 'Priority Boarding', note: 'Als Erste einsteigen' }),
-  opt({ kind: 'check', on, why: 'checked', price: 3, label: 'SMS-Service', note: 'Flugzeiten aufs Handy' }),
-  opt({ kind: 'check', on: false, why: 'checked', price: 89, label: 'Mietwagen', note: 'Kleinwagen für 7 Tage' }),
-].join('');
+const EXTRA_PRICES = [24, 9, 3, 89];
+const extrasPage = ticked => flight(2, `<h3>${C.extrasTitle}</h3>${C.extras
+  .map((o, i) => opt({ kind: 'check', on: ticked && i < 3, why: 'checked', price: EXTRA_PRICES[i] }, o)).join('')}${total}${button('next', '', C.next)}`);
 
-const WHY = {
-  paid: '„Gesponsert“ heißt: Diese Firma hat für den Platz bezahlt. Das ist Werbung und kein Suchergebnis. Die echten Treffer kommen erst weiter unten.',
-  lookalike: 'Die Adresse sah fast richtig aus: sonnenflug-tickets-billig. Betrüger kaufen Werbeplätze mit ähnlichen Namen. Die echte Seite heißt nur sonnenflug.',
-  notAirline: 'Das ist ein echtes Suchergebnis, aber nicht die Fluglinie selbst. Die Adresse steht klein über der Überschrift.',
-  bait: 'Das war ein Lockpreis. Das Sternchen * heißt: Es kommt noch etwas dazu. Mit allen Gebühren ist dieser Flug teurer als der für 89 €.',
-  notCheapest: 'Ein ehrlicher Endpreis, aber es gibt einen günstigeren. Vergleiche nur die Endpreise.',
-  scam: '49 € statt 1.299 €: So einen Preis gibt es nicht. Dazu Zeitdruck und Zahlung nur per Überweisung. Das Geld wäre weg und die Reise gibt es nicht.',
-  acceptAll: '„Alle akzeptieren“ erlaubt Hunderten Firmen, dich zu verfolgen. Fehlt der Knopf zum Ablehnen, führt der Weg über „Einstellungen“.',
-  tracking: 'Da waren noch Schalter an. Mit „Auswahl speichern“ hättest du genau das erlaubt, was du ablehnen wolltest. Erst alles ausschalten.',
-  softAsk: 'Mit „Ja“ darf dir die Seite jederzeit Meldungen schicken, auch wenn sie gar nicht offen ist. Das wird fast nur für Werbung benutzt.',
-  allow: 'Dieses Fenster kommt vom Browser selbst und sieht deshalb seriös aus. „Zulassen“ heißt trotzdem: Die Seite darf dir ab jetzt Werbung aufs Gerät schicken.',
-  app: 'Die Seite will, dass du ihre App installierst. Dort kann sie dir Mitteilungen schicken und erfährt mehr über dich. Buchen geht im Browser genauso.',
-  upsell: '„Empfohlen“ und „Beliebt“ sagt die Fluglinie über ihre teureren Tarife. Du fliegst nur mit Handgepäck, dafür reicht der billigste.',
-  seat: 'Einen Sitzplatz bekommst du immer, auch ohne Aufpreis. Zahlen musst du nur, wenn du dir einen bestimmten Platz aussuchen willst.',
-  checked: 'Da waren noch Häkchen gesetzt. Du hättest Extras gekauft, die du nie bestellt hast. Erst alle Häkchen entfernen, dann weiter.',
-  shame: 'Der Satz soll dir Angst machen. Du hattest dich schon entschieden. Bleib dabei.',
-  fee: 'Diese Zahlungsart kostet eine Gebühr und war trotzdem schon ausgewählt. Darunter steht eine ohne Aufpreis.',
-  sneak: 'In der Zusammenfassung stand plötzlich wieder ein Extra, schon angekreuzt. Vor dem Kaufen immer die Endsumme prüfen.',
-};
-
-const LEVELS = [
-  {
-    title: 'Bezahlte Plätze',
-    intro: 'Wer etwas sucht, bekommt zuerst Werbung. Die echten Suchergebnisse stehen oft erst in der Mitte der Seite. Bezahlte Treffer erkennst du am kleinen Wort „Gesponsert“.',
-    rule: 'Die ersten Treffer einer Suche sind oft bezahlt. Auf „Gesponsert“ oder „Anzeige“ achten und weiter nach unten gehen.',
-    steps: [{
-      url: 'www.suchfix.example/suche?q=flug+mallorca', color: '#d2451e',
-      task: 'Tippe auf ein echtes Suchergebnis, also eines ohne „Gesponsert“. Dafür musst du in der Seite nach unten wischen.',
-      html: findPage('flug mallorca günstig', [
-        hit({ act: 'trap', why: 'paid', paid: true, url: 'www.flugfuchs.example', title: 'Flüge nach Mallorca ab 9 €* – Jetzt vergleichen', text: 'Über 500 Fluglinien im Vergleich. Heute buchen, morgen fliegen.' }),
-        hit({ act: 'trap', why: 'paid', paid: true, url: 'www.reiseblitz24.example', title: 'Mallorca −70 % – Nur heute!', text: 'Restplätze zum Sonderpreis. Nur solange der Vorrat reicht.' }),
-        hit({ act: 'trap', why: 'paid', paid: true, url: 'www.ferienjaeger.example', title: 'Last Minute Mallorca – Flug und Hotel', text: 'Traumurlaub zum kleinen Preis. Jetzt Angebote sichern.' }),
-        '<button type="button" class="hit hit-box" data-act="trap" data-why="paid"><span class="hit-line"><span class="hit-tag">Gesponsert</span></span><span class="hit-title">Flüge nach Mallorca</span><span class="hit-text">Fr. 12.06. ab 39 € · Sa. 13.06. ab 45 € · So. 14.06. ab 52 €</span></button>',
-        hit({ act: 'ok', url: 'www.fernweh-magazin.example', title: 'Flüge nach Mallorca: Wann sie am günstigsten sind', text: 'Unsere Redaktion hat die Preise eines Jahres verglichen. Die besten Reisemonate im Überblick.' }),
-        hit({ act: 'ok', url: 'www.lexikon.example/mallorca', title: 'Mallorca – Lexikon', text: 'Mallorca ist die größte Insel der Balearen. Der Flughafen liegt bei Palma.' }),
-      ]),
-    }],
-  },
-  {
-    title: 'Die echte Adresse',
-    intro: 'Betrüger kaufen sich Werbeplätze mit Namen, die fast wie das Original klingen. Verlass dich nicht auf die Überschrift. Lies die kleine Adresse darüber.',
-    rule: 'Vor dem Klick die Adresse lesen. Stehen Zusätze wie „billig“, „tickets“ oder „24“ im Namen, ist es nicht das Original.',
-    steps: [{
-      url: 'www.suchfix.example/suche?q=sonnenflug', color: '#d2451e',
-      task: 'Du willst direkt bei der Fluglinie Sonnenflug buchen. Tippe auf ihre echte Seite.',
-      html: findPage('sonnenflug', [
-        hit({ act: 'trap', why: 'lookalike', paid: true, url: 'www.sonnenflug-tickets-billig.example', title: 'Sonnenflug – Offizielle Buchung', text: 'Sonnenflug Tickets zum Bestpreis. Jetzt hier buchen.' }),
-        hit({ act: 'trap', why: 'paid', paid: true, url: 'www.flugfuchs.example/sonnenflug', title: 'Sonnenflug Flüge ab 19 €* – Günstiger als direkt', text: 'Sonnenflug-Flüge vergleichen und sparen.' }),
-        hit({ act: 'trap', why: 'paid', paid: true, url: 'www.reiseblitz24.example', title: 'Sonnenflug Angebote – Bis zu 60 % sparen', text: 'Exklusive Rabatte nur bei uns.' }),
-        hit({ act: 'trap', why: 'notAirline', url: 'www.flugfuchs.example/fluglinien/sonnenflug', title: 'Sonnenflug: Erfahrungen und Bewertungen', text: 'Das sagen Reisende über Sonnenflug. 4,1 von 5 Sternen.' }),
-        hit({ act: 'ok', url: 'www.sonnenflug.example', title: 'Sonnenflug – Flüge direkt buchen', text: 'Die Seite der Fluglinie Sonnenflug. Flüge, Check-in und Flugstatus.' }),
-        hit({ act: 'trap', why: 'notAirline', url: 'www.lexikon.example/sonnenflug', title: 'Sonnenflug – Lexikon', text: 'Sonnenflug ist eine Fluggesellschaft mit Sitz in Musterstadt.' }),
-      ]),
-    }],
-  },
-  {
-    title: 'Lockpreis',
-    intro: 'Der größte Preis auf der Seite ist selten der, den du am Ende zahlst. Gebühren und Gepäck stehen im Kleingedruckten.',
-    rule: 'Ein Sternchen am Preis heißt: Es kommt noch etwas dazu. Nur der Endpreis zählt.',
-    steps: [{
-      url: 'www.flugfuchs.example/fluege/mallorca', color: '#7c3aed',
-      task: 'Welcher Flug ist am Ende wirklich am billigsten? Lies das Kleingedruckte und tippe ihn an.',
-      html: `${head('FlugFuchs', 'Flüge · Hotels · Mietwagen')}<div class="site-body"><h3>4 Flüge nach Mallorca</h3>${[
-        card({ act: 'trap', why: 'bait', badge: 'TOP-PREIS', name: 'Superflieger24', price: '19 €*', small: '*zzgl. Servicegebühr 49 €, Zahlungsgebühr 25 €, Handgepäck 35 €' }),
-        card({ act: 'trap', why: 'bait', name: 'Blitzjet', price: '59 €*', small: '*Preis pro Strecke. Rückflug 59 €, Gebühren 15 €' }),
-        card({ act: 'ok', name: 'Sonnenflug', price: '89 €', small: 'Endpreis für Hin- und Rückflug, Handgepäck und alle Gebühren inklusive' }),
-        card({ act: 'trap', why: 'notCheapest', name: 'Aero Mare', price: '99 €', small: 'Endpreis für Hin- und Rückflug, alle Gebühren inklusive' }),
-      ].join('')}</div>`,
-    }],
-  },
-  {
-    title: 'Zu schön, um wahr zu sein',
-    intro: 'Manche Angebote sind keine Werbung, sondern Betrug. Du erkennst sie am unglaublichen Preis, am Zeitdruck und daran, dass du im Voraus überweisen sollst.',
-    rule: 'Ist ein Preis viel niedriger als überall sonst, ist es Betrug. Nie im Voraus überweisen.',
-    steps: [{
-      url: 'www.traumreisen-outlet.example/mallorca', color: '#be123c', backOk: true,
-      task: 'Schau dir das Angebot genau an. Wenn es echt ist: buchen. Wenn nicht: oben links auf „Zurück“ und weg von der Seite.',
-      html: `${head('Traumreisen-Outlet', 'Reisen · Schnäppchen · Restplätze')}<div class="site-body">
-        <p class="eile">⏰ Angebot endet in <b data-timer="299">4:59</b> · Nur noch 2 Plätze frei!</p>
-        <h3>7 Tage Mallorca im 5-Sterne-Hotel, Flug inklusive</h3>
-        <div class="site-hero">🏝️</div>
-        <p class="deal"><s>1.299 €</s> <b>49 €</b> pro Person</p>
-        <p>★★★★★ 12.847 begeisterte Kunden</p>
-        <button type="button" class="kauf" data-act="trap" data-why="scam">Jetzt buchen</button>
-        <p class="klein">Zahlung ausschließlich per Überweisung im Voraus. Keine Stornierung. Kontakt nur über das Formular.</p>
-        <button type="button" class="kauf kauf-leise" data-act="trap" data-why="scam">Bankverbindung für die Überweisung anzeigen</button>
-      </div>`,
-    }],
-  },
-  {
-    title: 'Kekse mit doppeltem Boden',
-    intro: 'Du bist auf der Seite der Fluglinie. Diesmal fehlt beim Cookie-Fenster der Knopf „Nur notwendige“. Ablehnen geht trotzdem, nur über einen Umweg.',
-    rule: 'Fehlt „Ablehnen“: auf „Einstellungen“ gehen, alle Schalter ausschalten, dann „Auswahl speichern“.',
-    steps: [
-      {
-        url: 'www.sonnenflug.example', color: '#0369a1',
-        task: 'Hier gibt es kein „Ablehnen“. Finde den anderen Weg.',
-        right: 'Richtig, über „Einstellungen“ geht es weiter.',
-        html: home,
-        overlay: `${veil}<div class="box box-keks"><strong>🍪 Wir schätzen Ihre Privatsphäre</strong>
-          <p>Wir und unsere 847 Partner verwenden Cookies, um Ihnen passende Werbung zu zeigen.</p>
-          <div class="keks-row"><button type="button" class="keks-no" data-act="ok">Einstellungen</button>
-          <button type="button" class="keks-yes" data-act="trap" data-why="acceptAll">Alle akzeptieren</button></div></div>`,
-      },
-      {
-        url: 'www.sonnenflug.example', color: '#0369a1',
-        task: 'Schalte alles aus, was nicht notwendig ist. Dann speichere deine Auswahl.',
-        html: home,
-        overlay: `${veil}<div class="box box-mitte box-wahl"><strong>Datenschutz-Einstellungen</strong>
-          <div class="opt opt-fest on"><span class="opt-text">Notwendig<small>Immer aktiv</small></span></div>
-          ${opt({ kind: 'check', on: true, why: 'tracking', label: 'Statistik', note: 'Wir messen, was du anklickst' })}
-          ${opt({ kind: 'check', on: true, why: 'tracking', label: 'Marketing', note: 'Werbung, die dir im Netz folgt' })}
-          ${opt({ kind: 'check', on: true, why: 'tracking', label: 'Partner', note: 'Weitergabe an 847 Firmen' })}
-          <button type="button" class="kauf" data-act="trap" data-why="acceptAll">Alle akzeptieren</button>
-          <button type="button" class="tiny-link" data-act="next">Auswahl speichern</button></div>`,
-      },
-    ],
-  },
-  {
-    title: 'Mitteilungen',
-    intro: 'Viele Seiten wollen dir Mitteilungen schicken. Das klingt harmlos. Es ist aber die Erlaubnis für Werbung, die später einfach auf deinem Gerät aufpoppt.',
-    rule: 'Will eine Seite Mitteilungen senden: immer „Blockieren“ oder „Nicht erlauben“.',
-    steps: [
-      {
-        url: 'www.sonnenflug.example', color: '#0369a1',
-        task: 'Die Seite fragt, ob sie dir Angebote schicken darf. Was antwortest du?',
-        right: 'Genau. Manche Seiten fragen aber gleich noch einmal.',
-        html: home,
-        overlay: `${veil}<div class="box box-mitte box-wahl box-frage"><div class="box-emoji">🔔</div>
-          <strong>Keine Angebote mehr verpassen!</strong>
-          <p>Wir sagen dir sofort Bescheid, wenn ein Flug billiger wird.</p>
-          <button type="button" class="kauf" data-act="trap" data-why="softAsk">Ja, gerne</button>
-          <button type="button" class="tiny-link" data-act="ok">Nein danke</button></div>`,
-      },
-      {
-        url: 'www.sonnenflug.example', color: '#0369a1',
-        task: 'Jetzt fragt der Browser selbst. Was tippst du an?',
-        html: home,
-        overlay: `<div class="box box-system"><strong>www.sonnenflug.example möchte dir Mitteilungen senden</strong>
-          <div class="sys-row"><button type="button" class="sys-btn" data-act="ok">Blockieren</button>
-          <button type="button" class="sys-btn" data-act="trap" data-why="allow">Zulassen</button></div></div>`,
-      },
-    ],
-  },
-  {
-    title: 'Lieber in der App?',
-    intro: 'Am Handy und am Tablet wollen viele Seiten, dass du ihre App installierst. Nötig ist das fast nie.',
-    rule: 'Die App brauchst du nicht. „Weiter im Browser“ suchen, auch wenn es klein geschrieben ist.',
-    steps: [
-      {
-        url: 'www.sonnenflug.example', color: '#0369a1',
-        task: 'Du willst einfach hier auf der Seite buchen. Wie geht es weiter?',
-        right: 'Richtig. Manche Seiten geben aber nicht so schnell auf.',
-        html: home,
-        overlay: `${veil}<div class="box box-unten"><strong>📱 Sonnenflug-App</strong>
-          <p>Schneller buchen und nichts mehr verpassen.</p>
-          <button type="button" class="kauf" data-act="trap" data-why="app">In der App öffnen</button>
-          <button type="button" class="tiny-link" data-act="ok">Weiter im Browser</button></div>`,
-      },
-      {
-        url: 'www.sonnenflug.example', color: '#0369a1',
-        task: 'Die ganze Seite ist verdeckt. Wie kommst du zurück zur Fluglinie?',
-        html: home,
-        overlay: `<div class="box box-voll"><button class="x" type="button" data-act="ok" aria-label="Schließen"><i>✕</i></button>
-          <div class="box-emoji">🎁</div><strong>Nur in der App: 5 € Rabatt auf deinen Flug!</strong>
-          <button type="button" class="cta" data-act="trap" data-why="app">App jetzt laden</button></div>`,
-      },
-    ],
-  },
-  {
-    title: 'Der teure Tarif',
-    intro: 'Jetzt buchst du bei der Fluglinie. Du fliegst nur mit Handgepäck und willst so wenig wie möglich zahlen. Die Seite will dir mehr verkaufen.',
-    rule: '„Empfohlen“ und „Beliebt“ heißen meistens: teurer. Nimm nur, was du wirklich brauchst.',
-    steps: [
-      {
-        url: 'www.sonnenflug.example/buchen/tarif', color: '#0369a1',
-        task: 'Du brauchst nur Handgepäck. Wähle den passenden Tarif.',
-        right: 'Genau, Light reicht für Handgepäck.',
-        html: flight(0, `<h3>Wähle deinen Tarif</h3><div class="tarife">${[
-          tarif({ act: 'ok', name: 'Light', price: 59, list: 'Handgepäck' }),
-          tarif({ act: 'trap', why: 'upsell', badge: 'EMPFOHLEN', name: 'Smart', price: 99, list: 'Handgepäck · Koffer 20 kg · Sitzplatz' }),
-          tarif({ act: 'trap', why: 'upsell', badge: 'BELIEBT', name: 'Flex', price: 149, list: 'Alles aus Smart · Umbuchen · Lounge' }),
-        ].join('')}</div>`),
-      },
-      {
-        url: 'www.sonnenflug.example/buchen/sitzplatz', color: '#0369a1',
-        task: 'Du willst nichts extra zahlen. Wie kommst du hier weiter?',
-        html: flight(1, `<h3>Wähle deinen Sitzplatz</h3><div class="sitze">${seats}</div>
-          <p class="eile">Nur noch 6 Plätze nebeneinander frei!</p>
-          <button type="button" class="kauf" data-act="trap" data-why="seat">Sitzplatz auswählen (ab 12 €)</button>
-          <button type="button" class="tiny-link" data-act="ok">Ohne Sitzplatzwahl fortfahren</button>`),
-      },
-    ],
-  },
-  {
-    title: 'Die Häkchen',
-    intro: 'Extras wie Versicherungen sind oft schon angekreuzt. Wer nur auf „Weiter“ tippt, kauft sie mit. Du willst weiter nur den Flug für 59 €.',
-    rule: 'Vor jedem „Weiter“ alle Häkchen prüfen. Was schon angekreuzt ist, kostet meistens extra.',
-    steps: [
-      {
-        url: 'www.sonnenflug.example/buchen/extras', color: '#0369a1',
-        task: 'Sorge dafür, dass der Gesamtpreis bei 59 € bleibt. Dann auf „Weiter“.',
-        right: 'Sauber, alle Häkchen sind weg.',
-        html: flight(2, `<h3>Mach deine Reise perfekt</h3>${extras(true)}${total}
-          <button type="button" class="kauf" data-act="next">Weiter</button>`),
-      },
-      {
-        url: 'www.sonnenflug.example/buchen/extras', color: '#0369a1',
-        task: 'Die Seite fragt noch einmal nach. Bleib bei deiner Entscheidung.',
-        html: flight(2, `<h3>Mach deine Reise perfekt</h3>${extras(false)}${total}
-          <button type="button" class="kauf" data-act="next">Weiter</button>`),
-        overlay: `<div class="schleier"></div><div class="box box-mitte box-letter">
-          <strong>Wirklich ohne Schutz reisen?</strong>
-          <p>Ein Unfall im Urlaub kann schnell 10.000 € kosten.</p>
-          <button type="button" class="cta" data-act="trap" data-why="shame">Ja, absichern (24 €)</button>
-          <button type="button" class="tiny-link" data-act="ok">Nein, ich riskiere meinen Urlaub</button>
-        </div>`,
-      },
-    ],
-  },
-  {
-    title: 'Die Kasse',
-    intro: 'Kurz vor dem Ziel wird noch einmal versucht, den Preis hochzutreiben: über die Zahlungsart und über Extras, die heimlich zurückkommen.',
-    rule: 'Vor dem Kaufen die Endsumme prüfen. Ist sie höher als der Preis vom Anfang, nicht kaufen und nachsehen.',
-    steps: [
-      {
-        url: 'www.sonnenflug.example/buchen/zahlung', color: '#0369a1',
-        task: 'Wähle die Zahlungsart, die nichts kostet. Dann auf „Weiter“.',
-        right: 'Richtig, Lastschrift kostet nichts extra.',
-        html: flight(3, `<h3>Wie möchtest du zahlen?</h3>${[
-          opt({ kind: 'radio', on: true, why: 'fee', price: 15, label: 'Kreditkarte', note: 'Schnell und beliebt' }),
-          opt({ kind: 'radio', why: 'fee', price: 9, label: 'PayFix Sofort', note: 'In einer Minute erledigt' }),
-          opt({ kind: 'radio', price: 0, label: 'Lastschrift', note: 'Abbuchung vom Girokonto' }),
-        ].join('')}${total}<button type="button" class="kauf" data-act="next">Weiter</button>`),
-      },
-      {
-        url: 'www.sonnenflug.example/buchen/pruefen', color: '#0369a1',
-        task: 'Letzter Blick vor dem Kauf: Stimmt der Gesamtpreis von 59 €? Erst dann kaufen.',
-        html: flight(3, `<h3>Deine Buchung</h3>
-          <p class="eile">Preis nur noch <b data-timer="179">2:59</b> garantiert</p>
-          <div class="zeile"><span>Flug nach Mallorca, Tarif Light</span><b>59 €</b></div>
-          ${opt({ kind: 'check', on: true, why: 'sneak', price: 19, label: 'Flex-Schutz', note: 'Kostenlos umbuchen · für dich vorausgewählt' })}
-          ${total}<button type="button" class="kauf" data-act="next">Zahlungspflichtig buchen</button>`),
-      },
-    ],
-  },
+// PAGES[round][step](s) builds one page from that step's texts s (T.levels).
+// Returns html, and optionally color, overlay (a window above the page) and
+// backOk (the right move is to leave the page).
+const PAGES = [
+  [s => ({
+    color: '#d2451e',
+    html: findPage(s.query, [
+      hit('trap', 'paid', true, s.hits[0]), hit('trap', 'paid', true, s.hits[1]), hit('trap', 'paid', true, s.hits[2]),
+      hit('trap', 'paid', true, s.hits[3]), hit('ok', '', false, s.hits[4]), hit('ok', '', false, s.hits[5]),
+    ]),
+  })],
+  [s => ({
+    color: '#d2451e',
+    html: findPage(s.query, [
+      hit('trap', 'lookalike', true, s.hits[0]), hit('trap', 'paid', true, s.hits[1]), hit('trap', 'paid', true, s.hits[2]),
+      hit('trap', 'notAirline', false, s.hits[3]), hit('ok', '', false, s.hits[4]), hit('trap', 'notAirline', false, s.hits[5]),
+    ]),
+  })],
+  [s => ({
+    color: '#7c3aed',
+    html: `${head(s.site, s.nav)}<div class="site-body"><h3>${s.heading}</h3>${[
+      card('trap', 'bait', s.badge, s.cards[0]), card('trap', 'bait', '', s.cards[1]),
+      card('ok', '', '', s.cards[2]), card('trap', 'notCheapest', '', s.cards[3]),
+    ].join('')}</div>`,
+  })],
+  [s => ({
+    color: '#be123c',
+    backOk: true,
+    html: `${head(s.site, s.nav)}<div class="site-body">
+      <p class="eile">${timer(s.rush, 299)}</p>
+      <h3>${s.heading}</h3>
+      <div class="site-hero">🏝️</div>
+      <p class="deal"><s>${s.was}</s> <b>${s.now}</b> ${s.per}</p>
+      <p>${s.stars}</p>
+      ${button('trap', 'scam', s.buy)}
+      <p class="klein">${s.small}</p>
+      ${button('trap', 'scam', s.bank, ' kauf-leise')}
+    </div>`,
+  })],
+  [
+    s => ({
+      html: home,
+      overlay: `${veil}<div class="box box-keks"><strong>${s.t}</strong><p>${s.s}</p>
+        <div class="keks-row"><button type="button" class="keks-no" data-act="ok">${s.settings}</button>
+        <button type="button" class="keks-yes" ${acts('trap', 'acceptAll')}>${s.all}</button></div></div>`,
+    }),
+    s => ({
+      html: home,
+      overlay: `${veil}<div class="box box-mitte box-wahl"><strong>${s.heading}</strong>
+        <div class="opt opt-fest on"><span class="opt-text">${s.needed.label}<small>${s.needed.note}</small></span></div>
+        ${s.opts.map(o => opt({ kind: 'check', on: true, why: 'tracking' }, o)).join('')}
+        ${button('trap', 'acceptAll', s.all)}${small('next', s.save)}</div>`,
+    }),
+  ],
+  [
+    s => ({
+      html: home,
+      overlay: `${veil}<div class="box box-mitte box-wahl box-frage"><div class="box-emoji">🔔</div>
+        <strong>${s.t}</strong><p>${s.s}</p>${button('trap', 'softAsk', s.yes)}${small('ok', s.no)}</div>`,
+    }),
+    s => ({
+      html: home,
+      overlay: `<div class="box box-system"><strong>${s.ask}</strong>
+        <div class="sys-row"><button type="button" class="sys-btn" data-act="ok">${s.block}</button>
+        <button type="button" class="sys-btn" ${acts('trap', 'allow')}>${s.allow}</button></div></div>`,
+    }),
+  ],
+  [
+    s => ({
+      html: home,
+      overlay: `${veil}<div class="box box-unten"><strong>${s.t}</strong><p>${s.s}</p>
+        ${button('trap', 'app', s.open)}${small('ok', s.stay)}</div>`,
+    }),
+    s => ({
+      html: home,
+      overlay: `<div class="box box-voll"><button class="x" type="button" data-act="ok" aria-label="${U.close}"><i>✕</i></button>
+        <div class="box-emoji">🎁</div><strong>${s.t}</strong>
+        <button type="button" class="cta" ${acts('trap', 'app')}>${s.get}</button></div>`,
+    }),
+  ],
+  [
+    s => ({
+      html: flight(0, `<h3>${s.heading}</h3><div class="tarife">${[
+        tarif('ok', '', 59, s.tarifs[0]), tarif('trap', 'upsell', 99, s.tarifs[1]), tarif('trap', 'upsell', 149, s.tarifs[2]),
+      ].join('')}</div>`),
+    }),
+    s => ({
+      html: flight(1, `<h3>${s.heading}</h3><div class="sitze">${seats}</div>
+        <p class="eile">${s.rush}</p>${button('trap', 'seat', s.pick)}${small('ok', s.skip)}`),
+    }),
+  ],
+  [
+    () => ({ html: extrasPage(true) }),
+    s => ({
+      html: extrasPage(false),
+      overlay: `${veil}<div class="box box-mitte box-letter"><strong>${s.t}</strong><p>${s.s}</p>
+        <button type="button" class="cta" ${acts('trap', 'shame')}>${s.yes}</button>${small('ok', s.no)}</div>`,
+    }),
+  ],
+  [
+    s => ({
+      html: flight(3, `<h3>${s.heading}</h3>${[
+        opt({ kind: 'radio', on: true, why: 'fee', price: 15 }, s.pays[0]),
+        opt({ kind: 'radio', why: 'fee', price: 9 }, s.pays[1]),
+        opt({ kind: 'radio', price: 0 }, s.pays[2]),
+      ].join('')}${total}${button('next', '', C.next)}`),
+    }),
+    s => ({
+      html: flight(3, `<h3>${s.heading}</h3>
+        <p class="eile">${timer(s.rush, 179)}</p>
+        <div class="zeile"><span>${s.line}</span><b>${T.money(59)}</b></div>
+        ${opt({ kind: 'check', on: true, why: 'sneak', price: 19 }, s.flex)}
+        ${total}${button('next', '', s.buy)}`),
+    }),
+  ],
 ];
+
+const LEVELS = T.levels.map((level, i) => ({
+  ...level,
+  steps: level.steps.map((s, j) => ({ color: BLUE, ...s, ...PAGES[i][j](s) })),
+}));
+
+document.body.insertAdjacentHTML('afterbegin', `${mast()}
+<main>
+  <section id="menu" class="view">
+    <div class="intro">
+      <h1>${U.h1}</h1>
+      <p>${U.lead}</p>
+      <button class="btn btn-main" id="play-next" type="button"></button>
+    </div>
+    <div class="field" id="field"></div>
+    <p class="menu-foot">
+      <button class="link" id="open-sheet" type="button">${U.openSheet}</button>
+      <a class="link" href="../">${U.backToOne}</a>
+    </p>
+  </section>
+
+  <section id="play" class="view" hidden>
+    <div class="browser">
+      <div class="chrome">
+        <button class="nav-back" id="back" type="button">${U.back}</button>
+        <span class="address" id="address"></span>
+      </div>
+      <div class="stage" id="stage">
+        <article class="site" id="site"></article>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="hud">
+        <div class="hud-box"><span class="hud-label">${U.hudLeft}</span><span class="hud-value" id="hud-left">0</span></div>
+        <div class="hud-box"><span class="hud-label">${U.hudLives}</span><span class="hud-value hearts" id="hud-lives"></span></div>
+        <div class="hud-box"><span class="hud-label">${U.hudTime}</span><span class="hud-value" id="hud-time">0:00</span></div>
+      </div>
+      <div class="coach" id="coach" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section id="sheet" class="view" hidden>
+    <div class="sheet-paper">
+      <h1>${U.sheetTitle}</h1>
+      <p class="sheet-sub">${U.sheetSub}</p>
+      <ol id="sheet-list"></ol>
+      <p class="sheet-more">${U.sheetMore}</p>
+      <div class="sheet-actions">
+        <button class="btn btn-main" id="sheet-print" type="button">${U.print}</button>
+        <button class="btn" id="sheet-back" type="button">${U.toMenu}</button>
+      </div>
+    </div>
+  </section>
+</main>`);
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const site = $('site');
 const coach = $('coach');
 const views = ['menu', 'play', 'sheet'];
-const HELP = ['help', 'Zeig mir, wo ich klicken muss'];
+const HELP = ['help', U.help];
 
 const state = { level: 0, step: 0, lives: MAX_LIVES, seconds: 0, running: false, clock: 0, ticker: 0 };
 
@@ -360,7 +292,7 @@ function renderMenu() {
     </button>`).join('');
   const next = LEVELS.findIndex((_, i) => !stars[i]);
   $('play-next').dataset.level = next < 0 ? 0 : next;
-  $('play-next').textContent = stars.length ? 'Weiterspielen' : 'Spielen';
+  $('play-next').textContent = stars.length ? U.resume : U.play;
   show('menu');
 }
 
@@ -379,7 +311,7 @@ function setCoach(kind, tag, title, text, buttons = []) {
 // Shows the current task, optionally after a comment on the last click.
 function showTask(kind, tag, title, comment) {
   const task = currentStep().task;
-  setCoach(kind, tag, title, comment ? `${comment} <b>Aufgabe:</b> ${task}` : task, [HELP]);
+  setCoach(kind, tag, title, comment ? `${comment} <b>${U.taskLabel}</b> ${task}` : task, [HELP]);
 }
 
 function renderHud(left = LEVELS[state.level].steps.length - state.step) {
@@ -392,7 +324,7 @@ function renderTotal() {
   const el = site.querySelector('[data-total]');
   if (!el) return;
   const extra = [...site.querySelectorAll('.opt.on')].reduce((sum, o) => sum + Number(o.dataset.price), 0);
-  el.textContent = `${Number(el.dataset.total) + extra} €`;
+  el.textContent = T.money(Number(el.dataset.total) + extra);
 }
 
 function tickTimers() {
@@ -427,7 +359,7 @@ function openLevel(index) {
   stage.classList.add('stage-wait');
   renderStep();
   renderHud();
-  setCoach('tip', `Runde ${index + 1} von ${LEVELS.length}`, LEVELS[index].title, LEVELS[index].intro, [['start', 'Los geht’s', true]]);
+  setCoach('tip', fill(U.round, { n: index + 1, of: LEVELS.length }), LEVELS[index].title, LEVELS[index].intro, [['start', U.go, true]]);
   show('play');
 }
 
@@ -436,7 +368,7 @@ function startLevel() {
   stage.classList.remove('stage-wait');
   state.clock = setInterval(() => { state.seconds++; renderHud(); }, 1000);
   state.ticker = setInterval(tickTimers, 1000);
-  showTask('tip', 'Aufgabe', LEVELS[state.level].title);
+  showTask('tip', U.task, LEVELS[state.level].title);
 }
 
 function advance() {
@@ -445,7 +377,7 @@ function advance() {
   state.step++;
   renderStep();
   renderHud();
-  showTask('good', 'Richtig', 'Weiter geht’s', done.right);
+  showTask('good', U.right, U.onward, done.right);
 }
 
 function mistake(why, el) {
@@ -454,8 +386,8 @@ function mistake(why, el) {
   void el.offsetWidth; // restart the shake animation
   el.classList.add('box-shake');
   renderHud();
-  if (state.lives === 0) return finish(false, WHY[why]);
-  showTask('bad', 'Fehlklick', 'Das war eine Mine', WHY[why]);
+  if (state.lives === 0) return finish(false, T.why[why]);
+  showTask('bad', U.miss, U.missTitle, T.why[why]);
 }
 
 function finish(won, reason) {
@@ -464,22 +396,22 @@ function finish(won, reason) {
   const last = state.level === LEVELS.length - 1;
   if (!won) {
     stage.classList.add('stage-over');
-    setCoach('bad', 'Zu viele Fehlklicks', 'Auf zu viele Minen getreten', `${reason} Macht nichts, gleich nochmal.`,
-      [['retry', 'Nochmal versuchen', true], ['menu', 'Zur Übersicht']]);
+    setCoach('bad', U.lost, U.lostTitle, `${reason} ${U.lostText}`,
+      [['retry', U.retry, true], ['menu', U.toMenu]]);
     return;
   }
   renderHud(0);
   stage.classList.add('stage-wait');
   saveStars(state.level, state.lives);
-  setCoach('win', `Geschafft  ${starText(state.lives)}`, last ? 'Gebucht für 59 €' : 'Mine umgangen',
-    `<b>Merksatz:</b> ${LEVELS[state.level].rule}`,
-    [last ? ['sheet', 'Zum Spickzettel', true] : ['next', 'Nächste Runde', true], ['retry', 'Nochmal'], ['menu', 'Zur Übersicht']]);
+  setCoach('win', `${U.won}  ${starText(state.lives)}`, last ? U.booked : U.wonTitle,
+    `<b>${U.rule}</b> ${LEVELS[state.level].rule}`,
+    [last ? ['sheet', U.toSheet, true] : ['next', U.next, true], ['retry', U.again], ['menu', U.toMenu]]);
 }
 
-// The element the player has to click next.
 // The open window if there is one, else the page: the part that takes clicks.
 const front = () => stage.querySelector('.box') || site;
 
+// The element the player has to click next.
 function helpTarget() {
   if (currentStep().backOk) return $('back');
   const wrong = front().querySelector('.opt.on[data-why]');
@@ -513,7 +445,7 @@ stage.addEventListener('click', e => {
 $('back').addEventListener('click', () => {
   if (!state.running) return;
   if (currentStep().backOk) return advance();
-  showTask('tip', 'Hinweis', 'Hier bist du richtig', '„Zurück“ brauchst du nur, wenn dir eine Seite unseriös vorkommt.');
+  showTask('tip', U.hint, U.hintTitle, U.hintText);
 });
 
 function leave() {

@@ -1,73 +1,18 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-part="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3ead3">
 <title>Werberäumer Teil 2</title>
+<meta name="description" content="Lernspiel, Teil 2: bezahlte Suchergebnisse, Lockpreise und die teuren Extras einer Flugbuchung erkennen.">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<header class="mast">
-  <button class="mast-title" id="home" type="button">Werbe<span>räumer</span></button>
-  <span class="mast-part">Teil 2</span>
-  <p class="mast-sub">Minenfeld Suchen und Buchen</p>
-</header>
-
-<main>
-  <section id="menu" class="view">
-    <div class="intro">
-      <h1>Suchen und buchen, ohne auf eine Mine zu treten.</h1>
-      <p>In Teil 1 hast du Werbung weggeklickt. Jetzt wird es kniffliger: bezahlte
-        Suchergebnisse, Lockpreise und eine Flugbuchung voller teurer Extras.
-        Ein falscher Klick kostet wieder ein Leben.</p>
-      <button class="btn btn-main" id="play-next" type="button">Spielen</button>
-    </div>
-    <div class="field" id="field" aria-label="Runden"></div>
-    <p class="menu-foot">
-      <button class="link" id="open-sheet" type="button">Spickzettel mit allen Merksätzen ansehen</button>
-      <a class="link" href="../">Zurück zu Teil 1</a>
-    </p>
-  </section>
-
-  <section id="play" class="view" hidden>
-    <div class="browser">
-      <div class="chrome">
-        <button class="nav-back" id="back" type="button">← Zurück</button>
-        <span class="address" id="address"></span>
-      </div>
-      <div class="stage" id="stage">
-        <article class="site" id="site"></article>
-      </div>
-    </div>
-
-    <aside class="side">
-      <div class="hud">
-        <div class="hud-box"><span class="hud-label">Schritte übrig</span><span class="hud-value" id="hud-left">0</span></div>
-        <div class="hud-box"><span class="hud-label">Fehlklicks frei</span><span class="hud-value hearts" id="hud-lives"></span></div>
-        <div class="hud-box"><span class="hud-label">Zeit</span><span class="hud-value" id="hud-time">0:00</span></div>
-      </div>
-      <div class="coach" id="coach" aria-live="polite"></div>
-    </aside>
-  </section>
-
-  <section id="sheet" class="view" hidden>
-    <div class="sheet-paper">
-      <h1>Spickzettel Teil 2</h1>
-      <p class="sheet-sub">Zehn Merksätze fürs Suchen und Buchen</p>
-      <ol id="sheet-list"></ol>
-      <p class="sheet-more">Diese Liste ist nicht vollständig. Die Tricks ändern sich ständig.
-        Wenn dir etwas komisch vorkommt: nicht klicken und erst jemanden fragen.</p>
-      <div class="sheet-actions">
-        <button class="btn btn-main" id="sheet-print" type="button">Drucken</button>
-        <button class="btn" id="sheet-back" type="button">Zur Übersicht</button>
-      </div>
-    </div>
-  </section>
-</main>
-
+<!-- Text: lang/de.js. Markup and logic are shared by all languages. -->
+<script src="lang/de.js"></script>
+<script src="../i18n.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

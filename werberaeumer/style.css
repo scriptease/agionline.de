@@ -49,6 +49,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .mast-title span { color: var(--red); }
 .mast-sub { margin: 0; font-style: italic; font-size: 17px; }
+.langs { display: flex; align-self: center; gap: 5px; margin-left: auto; }
+.lang {
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 700 13px/1.4 var(--display);
+  text-decoration: none;
+}
+.lang.on { background: var(--ink); color: var(--paper-2); }
 
 main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
 
@@ -465,6 +476,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
 
 @media print {
   body { background: #fff; }
-  .mast-sub, .sheet-actions { display: none; }
+  .mast-sub, .langs, .sheet-actions { display: none; }
   .sheet-paper { border: 0; box-shadow: none; }
 }
