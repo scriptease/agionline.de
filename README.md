@@ -12,7 +12,7 @@ Everything is one file. `index.html` contains all markup, CSS, and JS. There is 
 - Dark and light theme, following `prefers-color-scheme`, same treatment.
 - `prefers-reduced-motion` disables the walls, reveals, and pulses.
 
-`werberaeumer/`, `adsweeper/` and `buscanuncios/` are a separate static game in German, English and Spanish, one folder per language (part 2 in `teil2/`, `part2/`, `parte2/`). Script and styles exist once in `werberaeumer/`; the other two folders only hold `index.html` shells. The three folders are a copy of the `werberaeumer` repo: change it there and copy them over.
+`werberaeumer/`, `adsweeper/` and `buscanuncios/` are a separate static game in German, English and Spanish, one folder per language (part 2 in `teil2/`, `part2/`, `parte2/`). Script and styles exist once in `werberaeumer/`; the other two folders only hold `index.html` shells. The three folders are a copy of the `werberaeumer` repo: change it there and copy them over. When a script or stylesheet changes, bump `?v=` in the six `index.html` files, otherwise returning visitors get the new page with the old cached script for up to ten minutes.
 
 ## Development
 

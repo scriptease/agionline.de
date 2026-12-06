@@ -49,15 +49,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .mast-title span { color: var(--red); }
 .mast-sub { margin: 0; font-style: italic; font-size: 17px; }
-.langs { display: flex; align-self: center; gap: 5px; margin-left: auto; }
-.lang {
+.langs { position: relative; align-self: center; margin-left: auto; }
+.langs summary {
   padding: 2px 8px;
   border: 2px solid var(--ink);
   border-radius: 4px;
   background: var(--paper-2);
+  font-size: 22px;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+}
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary::after { content: ' ▾'; font-size: 14px; vertical-align: middle; }
+.lang-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.lang {
+  display: block;
+  padding: 9px 14px;
   color: var(--ink);
-  font: 700 13px/1.4 var(--display);
+  font: 700 16px/1.2 var(--display);
   text-decoration: none;
+  white-space: nowrap;
 }
 .lang.on { background: var(--ink); color: var(--paper-2); }
 
